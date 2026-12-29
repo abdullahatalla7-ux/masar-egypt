@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مَسَار | Masar — دليل الجامعات المصرية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060a14;
+      --bg-grad-1: rgba(16, 185, 129, 0.16);
+      --bg-grad-2: rgba(14, 165, 233, 0.14);
+      --bg-grad-3: rgba(245, 158, 11, 0.08);
+      --surface: rgba(13, 21, 38, 0.86);
+      --surface-solid: #0f172a;
+      --surface-soft: rgba(15, 23, 42, 0.68);
+      --border: rgba(148, 163, 184, 0.22);
+      --border-strong: rgba(45, 212, 191, 0.55);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-soft: #cbd5e1;
+      --accent: #10b981;
+      --accent-2: #06b6d4;
+      --gold: #eab308;
+      --badge-bg: rgba(16, 185, 129, 0.15);
+      --badge-text: #6ee7b7;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --chip-bg: rgba(30, 41, 59, 0.85);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-grad-1: rgba(16, 185, 129, 0.12);
+      --bg-grad-2: rgba(14, 165, 233, 0.12);
+      --bg-grad-3: rgba(245, 158, 11, 0.08);
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-solid: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: rgba(15, 23, 42, 0.12);
+      --border-strong: rgba(13, 148, 136, 0.6);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #334155;
+      --accent: #059669;
+      --accent-2: #0284c7;
+      --gold: #b45309;
+      --badge-bg: rgba(16, 185, 129, 0.14);
+      --badge-text: #047857;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      --chip-bg: #eef2f6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 65% 45% at 12% 8%, var(--bg-grad-1), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 90% 10%, var(--bg-grad-2), transparent 60%),
+        radial-gradient(circle at 80% 80%, var(--bg-grad-3), transparent 45%);
+      background-attachment: fixed;
+      color: var(--text);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      padding-bottom: 56px;
+    }
+
+    html[lang="en"] body {
+      font-family: 'Plus Jakarta Sans', 'Cairo', system-ui, sans-serif;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 66px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #059669, #0284c7);
+      color: #fff;
+      font-weight: 800;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    /* Hero */
+    .hero {
+      margin: 22px 0 18px;
+      padding: 26px 22px;
+      border-radius: 26px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset-inline-end: -60px;
+      top: -60px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.22), transparent 68%);
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 4vw, 32px);
+      font-weight: 800;
+      line-height: 1.25;
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      max-width: 680px;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+
+    .portal-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .portal-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--chip-bg);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      transition: all 0.2s ease;
+    }
+
+    .portal-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    /* Main Tabs */
+    .main-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0 14px;
+    }
+
+    .main-tab {
+      padding: 12px 10px;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .main-tab.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.2));
+      border-color: var(--accent);
+      color: var(--text);
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.16);
+    }
+
+    /* Category Filters */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .filter-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .result-count {
+      margin-inline-start: auto;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Grid & Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .type-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    .type-badge.national { background: rgba(6, 182, 212, 0.16); color: #06b6d4; }
+    .type-badge.tech { background: rgba(245, 158, 11, 0.18); color: #f59e0b; }
+    .type-badge.private { background: rgba(139, 92, 246, 0.16); color: #a78bfa; }
+    html[data-theme="light"] .type-badge.national { color: #0369a1; }
+    html[data-theme="light"] .type-badge.tech { color: #b45309; }
+    html[data-theme="light"] .type-badge.private { color: #6d28d9; }
+
+    .card-actions-mini {
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(234, 179, 8, 0.14);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-soft);
+      line-height: 1.6;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 4px 9px;
+      border-radius: 9px;
+      background: var(--chip-bg);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-soft);
+    }
+
+    .card-footer {
+      margin-top: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .btn-primary, .btn-secondary {
+      flex: 1;
+      min-width: 110px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-solid);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+    }
+
+    /* Compare Floating Bar */
+    .compare-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      background: var(--surface-solid);
+      border: 1.5px solid var(--accent);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+      border-radius: 999px;
+      padding: 8px 10px 8px 16px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      max-width: 94vw;
+    }
+
+    .compare-bar.show { display: flex; }
+
+    /* News List */
+    .news-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.2s ease;
+    }
+
+    .news-card:hover { border-color: var(--border-strong); }
+
+    .news-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .news-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 760px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: start;
+      vertical-align: top;
+    }
+    th { color: var(--text-muted); font-weight: 700; width: 120px; }
+
+    .note-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--text-soft);
+      font-size: 12.5px;
+      line-height: 1.6;
+      margin-top: 14px;
+    }
+
+    .hidden { display: none !important; }
+
+    .empty {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 20px;
+    }
+
+    footer {
+      margin-top: 36px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .sig-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-weight: 700;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-logo" id="brandLogo">م</div>
+        <div>
+          <div class="brand-name" id="brandName">مَسَار</div>
+          <div class="brand-sub" id="brandSub">دليل الجامعات المصرية</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button type="button" class="ctrl-btn" id="langBtn" aria-label="Switch Language">
+          <span>🌐</span><span id="langLabel">EN</span>
+        </button>
+        <button type="button" class="ctrl-btn" id="themeBtn" aria-label="Toggle Theme">
+          <span id="themeIcon">☀️</span><span id="themeLabel">فاتح</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-eyebrow" id="heroEyebrow">🎓 للطلاب الجدد · ثانوية عامة ودبلومات</div>
+      <h1 id="heroTitle">اعرف جامعتك الجاية في مكان واحد</h1>
+      <p id="heroDesc">ابحث باسم أي جامعة في مصر، اعرف الكليات والنوع والموقع، قارن بين لحد 3 جامعات، وتابع أحدث الأخبار والروابط الرسمية للتنسيق والتقديم.</p>
+
+      <div class="search-row">
+        <div class="search-box">
+          <input id="searchInput" type="search" placeholder="ابحث باسم الجامعة أو المدينة أو الكلية (مثلاً: القاهرة، تكنولوجية، هندسة)..." />
+        </div>
+      </div>
+
+      <div class="portal-links">
+        <a class="portal-pill" href="https://tansik.digital.gov.eg" target="_blank" rel="noopener noreferrer">
+          🏛️ <span id="portalTansik">بوابة التنسيق الرسمية</span>
+        </a>
+        <a class="portal-pill" href="https://scu.eg/en/" target="_blank" rel="noopener noreferrer">
+          📜 <span id="portalScu">المجلس الأعلى للجامعات</span>
+        </a>
+      </div>
+    </section>
+
+    <div class="main-tabs">
+      <button type="button" class="main-tab active" data-view="unis" id="tabUnis">🏛️ الجامعات</button>
+      <button type="button" class="main-tab" data-view="news" id="tabNews">📰 آخر الأخبار</button>
+      <button type="button" class="main-tab" data-view="saved" id="tabSaved">⭐ المحفوظة (<span id="savedCount">0</span>)</button>
+    </div>
+
+    <!-- Universities View -->
+    <section id="viewUnis">
+      <div class="filters">
+        <button type="button" class="filter-btn active" data-cat="all" id="fAll">الكل</button>
+        <button type="button" class="filter-btn" data-cat="public" id="fPublic">حكومية</button>
+        <button type="button" class="filter-btn" data-cat="tech" id="fTech">تكنولوجية</button>
+        <button type="button" class="filter-btn" data-cat="national" id="fNational">أهلية وبحثية</button>
+        <button type="button" class="filter-btn" data-cat="private" id="fPrivate">خاصة ودولية</button>
+        <span class="result-count" id="resultCount"></span>
+      </div>
+      <div class="grid" id="uniGrid"></div>
+    </section>
+
+    <!-- News View -->
+    <section id="viewNews" class="hidden">
+      <div class="search-row" style="margin-bottom: 14px;">
+        <div class="search-box">
+          <input id="newsSearchInput" type="search" placeholder="ابحث عن أخبار جامعة معينة (مثلاً: جامعة برج العرب التكنولوجية)..." />
+        </div>
+        <button type="button" class="btn-primary" id="newsRefreshBtn" style="flex:0 0 auto; min-width:120px; padding:12px 18px;">🔄 تحديث</button>
+      </div>
+      <div id="newsStatus" class="card-meta" style="margin-bottom:10px;"></div>
+      <div class="grid" id="newsList" style="grid-template-columns: 1fr;"></div>
+    </section>
+
+    <!-- Saved View -->
+    <section id="viewSaved" class="hidden">
+      <div class="grid" id="savedGrid"></div>
+    </section>
+
+    <div class="note-box" id="disclaimerBox">
+      ⚠️ <strong>ملاحظة مهمة:</strong> التنسيق والحدود الدنيا والمصاريف بتتغيّر كل سنة. اعتمد دايماً على الروابط الرسمية لكل جامعة وبوابة التنسيق المصرية قبل التقديم.
+    </div>
+
+    <footer>
+      <div id="footerLine">صُنع لمساعدة طلاب مصر الجدد · البيانات الأولية مُراجَعة من المواقع الرسمية</div>
+      <a class="sig-link" href="https://t.me/abdallah_3tallah" target="_blank" rel="noopener noreferrer" dir="ltr">
+        <span>✈️</span><span>Abdallah Attallah · @abdallah_3tallah</span>
+      </a>
+    </footer>
+  </main>
+
+  <!-- Compare Floating Bar -->
+  <div class="compare-bar" id="compareBar">
+    <span id="compareText" style="font-size:12.5px; font-weight:800;"></span>
+    <button type="button" class="btn-primary" id="openCompareBtn" style="flex:0 0 auto; min-width:auto; padding:8px 14px;">مقارنة</button>
+    <button type="button" class="icon-btn" id="clearCompareBtn" title="Clear">✕</button>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">—</h2>
+        <button type="button" class="icon-btn" id="modalClose">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      ar: {
+        brandName: 'مَسَار',
+        brandSub: 'دليل الجامعات المصرية',
+        brandLogo: 'م',
+        langLabel: 'EN',
+        themeLight: 'فاتح',
+        themeDark: 'غامق',
+        heroEyebrow: '🎓 للطلاب الجدد · ثانوية عامة ودبلومات',
+        heroTitle: 'اعرف جامعتك الجاية في مكان واحد',
+        heroDesc: 'ابحث باسم أي جامعة في مصر، اعرف الكليات والنوع والموقع، قارن بين لحد 3 جامعات، وتابع أحدث الأخبار والروابط الرسمية للتنسيق والتقديم.',
+        searchPlaceholder: 'ابحث باسم الجامعة أو المدينة أو الكلية (مثلاً: القاهرة، تكنولوجية، هندسة)...',
+        portalTansik: 'بوابة التنسيق الرسمية',
+        portalScu: 'المجلس الأعلى للجامعات',
+        tabUnis: '🏛️ الجامعات',
+        tabNews: '📰 آخر الأخبار',
+        tabSaved: '⭐ المحفوظة',
+        fAll: 'الكل',
+        fPublic: 'حكومية',
+        fTech: 'تكنولوجية',
+        fNational: 'أهلية وبحثية',
+        fPrivate: 'خاصة ودولية',
+        catLabels: { public: 'حكومية', tech: 'تكنولوجية', national: 'أهلية وبحثية', private: 'خاصة ودولية' },
+        officialBtn: 'الموقع الرسمي ↗',
+        newsBtn: '📰 الأخبار',
+        compareTitle: 'إضافة للمقارنة',
+        saveTitle: 'حفظ في المفضلة',
+        compareBtn: 'مقارنة الآن',
+        compareSelected: (n) => `مختار للمقارنة: ${n} / 3`,
+        compareMax: 'أقصى عدد للمقارنة هو 3 جامعات.',
+        compareModalTitle: 'مقارنة الجامعات جنباً إلى جنب',
+        rowType: 'النوع',
+        rowCity: 'الموقع',
+        rowAbout: 'نبذة',
+        rowFaculties: 'أبرز الكليات',
+        rowLink: 'الموقع',
+        visitSite: 'فتح الموقع ↗',
+        results: (n) => `${n} جامعة`,
+        noResults: 'مفيش نتائج مطابقة للبحث — جرّب كلمة تانية.',
+        noSaved: 'لسه محفظتش أي جامعة — اضغط ⭐ على أي جامعة عشان ترجعلها بسرعة.',
+        newsPlaceholder: 'ابحث عن أخبار جامعة معينة (مثلاً: جامعة برج العرب التكنولوجية)...',
+        newsRefresh: '🔄 تحديث',
+        newsLoading: 'جاري جلب آخر الأخبار...',
+        newsLiveOk: '✅ أخبار لايف من Google News عبر /api/news',
+        newsFallback: 'ℹ️ لعرض الأخبار جوه التطبيق مباشرة ارفع api/news.py على Vercel — وتقدر تفتح بحث الأخبار الرسمي فوراً من الزرار ده:',
+        openGoogleNews: '📰 فتح آخر الأخبار على Google News ↗',
+        disclaimer: '⚠️ ملاحظة مهمة: التنسيق والحدود الدنيا والمصاريف بتتغيّر كل سنة. اعتمد دايماً على الروابط الرسمية لكل جامعة وبوابة التنسيق المصرية قبل التقديم.',
+        footerLine: 'صُنع لمساعدة طلاب مصر الجدد · البيانات الأولية مُراجَعة من المواقع الرسمية',
+        newsModalPrefix: 'آخر أخبار: ',
+      },
+      en: {
+        brandName: 'Masar',
+        brandSub: 'Egypt Universities Guide',
+        brandLogo: 'M',
+        langLabel: 'عربي',
+        themeLight: 'Light',
+        themeDark: 'Dark',
+        heroEyebrow: '🎓 For New Students · High School & Technical Diplomas',
+        heroTitle: 'Find Your Next University in One Place',
+        heroDesc: 'Search Egyptian universities by name, city, or faculty. Compare up to 3 universities side-by-side and follow the latest official news & admission portals.',
+        searchPlaceholder: 'Search by university name, city, or faculty (e.g., Cairo, Tech, Engineering)...',
+        portalTansik: 'Official Coordination Portal (Tansik)',
+        portalScu: 'Supreme Council of Universities',
+        tabUnis: '🏛️ Universities',
+        tabNews: '📰 Latest News',
+        tabSaved: '⭐ Saved',
+        fAll: 'All',
+        fPublic: 'Public',
+        fTech: 'Technological',
+        fNational: 'National & Research',
+        fPrivate: 'Private & Intl',
+        catLabels: { public: 'Public', tech: 'Technological', national: 'National & Research', private: 'Private & Intl' },
+        officialBtn: 'Official Site ↗',
+        newsBtn: '📰 News',
+        compareTitle: 'Add to compare',
+        saveTitle: 'Save favorite',
+        compareBtn: 'Compare Now',
+        compareSelected: (n) => `Selected to compare: ${n} / 3`,
+        compareMax: 'You can compare up to 3 universities.',
+        compareModalTitle: 'Side-by-Side Comparison',
+        rowType: 'Type',
+        rowCity: 'Location',
+        rowAbout: 'Overview',
+        rowFaculties: 'Key Faculties',
+        rowLink: 'Website',
+        visitSite: 'Visit Site ↗',
+        results: (n) => `${n} universities`,
+        noResults: 'No matching universities found — try another keyword.',
+        noSaved: 'No saved universities yet — tap ⭐ on any card to bookmark it.',
+        newsPlaceholder: 'Search news for a university (e.g., Galala University)...',
+        newsRefresh: '🔄 Refresh',
+        newsLoading: 'Fetching latest news...',
+        newsLiveOk: '✅ Live news from Google News via /api/news',
+        newsFallback: 'ℹ️ Deploy api/news.py on Vercel for inline live news — meanwhile, open fresh verified news directly here:',
+        openGoogleNews: '📰 Open Live Google News Search ↗',
+        disclaimer: '⚠️ Note: Admission cutoffs and tuition fees change every year. Always verify directly on each university’s official site and Egypt’s official coordination portal.',
+        footerLine: 'Built to help incoming Egyptian students · Starter data linked to official sites',
+        newsModalPrefix: 'Latest News: ',
+      }
+    };
+
+    // Verified starter dataset (official URLs checked directly; no fabricated tuition/cutoffs)
+    const UNIVERSITIES = [
+      {
+        id: 'cairo',
+        cat: 'public',
+        nameAr: 'جامعة القاهرة',
+        nameEn: 'Cairo University',
+        cityAr: 'الجيزة',
+        cityEn: 'Giza',
+        descAr: 'أعرق جامعة حكومية مصرية تضم كليات الطب والهندسة والحقوق والتجارة والحاسبات والذكاء الاصطناعي.',
+        descEn: 'Egypt’s flagship historic public university spanning medicine, engineering, law, commerce, and AI.',
+        facultiesAr: ['الطب', 'الهندسة', 'الحاسبات والذكاء الاصطناعي', 'الصيدلة', 'الاقتصاد والعلوم السياسية'],
+        facultiesEn: ['Medicine', 'Engineering', 'Computers & AI', 'Pharmacy', 'Economics & Political Science'],
+        url: 'https://cu.edu.eg/Home',
+        newsQueryAr: 'جامعة القاهرة',
+        newsQueryEn: 'Cairo University Egypt'
+      },
+      {
+        id: 'asu',
+        cat: 'public',
+        nameAr: 'جامعة عين شمس',
+        nameEn: 'Ain Shams University',
+        cityAr: 'القاهرة',
+        cityEn: 'Cairo',
+        descAr: 'من أكبر الجامعات الحكومية المصرية وتضم مستشفيات جامعية وبرامج مميزة باللغتين العربية والإنجليزية.',
+        descEn: 'One of Egypt’s largest public universities with major teaching hospitals and specialized bilingual programs.',
+        facultiesAr: ['الطب', 'الهندسة', 'الحاسبات والمعلومات', 'الألسن', 'التجارة'],
+        facultiesEn: ['Medicine', 'Engineering', 'Computer & Info Sciences', 'Al-Alsun', 'Business'],
+        url: 'https://www.asu.edu.eg/26/page',
+        newsQueryAr: 'جامعة عين شمس',
+        newsQueryEn: 'Ain Shams University Egypt'
+      },
+      {
+        id: 'azhar',
+        cat: 'public',
+        nameAr: 'جامعة الأزهر',
+        nameEn: 'Al-Azhar University',
+        cityAr: 'القاهرة وفروع بالمحافظات',
+        cityEn: 'Cairo & Nationwide Branches',
+        descAr: 'بوابة جامعة الأزهر للتنسيق والكليات العلمية والأدبية والشرعية للطلاب والطالبات في مصر.',
+        descEn: 'Al-Azhar’s official university network covering medical, engineering, humanities, and Islamic studies.',
+        facultiesAr: ['الطب', 'الهندسة', 'الصيدلة', 'الشريعة والقانون', 'اللغات والترجمة'],
+        facultiesEn: ['Medicine', 'Engineering', 'Pharmacy', 'Sharia & Law', 'Languages & Translation'],
+        url: 'https://azu.edu.eg/',
+        newsQueryAr: 'جامعة الأزهر التنسيق',
+        newsQueryEn: 'Al-Azhar University Egypt'
+      },
+      {
+        id: 'batu',
+        cat: 'tech',
+        nameAr: 'جامعة برج العرب التكنولوجية (BATU)',
+        nameEn: 'Borg El Arab Technological University (BATU)',
+        cityAr: 'برج العرب الجديدة، الإسكندرية',
+        cityEn: 'New Borg El Arab, Alexandria',
+        descAr: 'جامعة تكنولوجية حكومية تركّز على التدريب العملي بنسبة 60% في معاملها ومصانع مدينة برج العرب الجديدة.',
+        descEn: 'Public technological university emphasizing 60% hands-on training in campus labs and New Borg El Arab factories.',
+        facultiesAr: ['تكنولوجيا الصناعة والطاقة', 'تكنولوجيا التصنيع الغذائي', 'تكنولوجيا المعلومات', 'تكنولوجيا العلوم الصحية التطبيقية', 'السكك الحديدية'],
+        facultiesEn: ['Industrial & Energy Tech', 'Food Processing Tech', 'Information Tech', 'Applied Health Sciences Tech', 'Railway Systems'],
+        url: 'https://batechu.com/',
+        newsQueryAr: 'جامعة برج العرب التكنولوجية',
+        newsQueryEn: 'Borg El Arab Technological University BATU'
+      },
+      {
+        id: 'nctu',
+        cat: 'tech',
+        nameAr: 'جامعة القاهرة الجديدة التكنولوجية (NCTU)',
+        nameEn: 'New Cairo Technological University (NCTU)',
+        cityAr: 'القاهرة الجديدة',
+        cityEn: 'New Cairo',
+        descAr: 'تمنح الدبلوم التكنولوجي المتقدم والبكالوريوس في برامج الطاقة الجديدة والميكاترونكس وتكنولوجيا المعلومات.',
+        descEn: 'Public technological university (est. 2019) offering applied diplomas and bachelor’s degrees in modern tech.',
+        facultiesAr: ['الميكاترونكس', 'تكنولوجيا المعلومات', 'الطاقة المتجددة', 'الأوتوترونكس', 'تكنولوجيا البترول'],
+        facultiesEn: ['Mechatronics', 'ICT', 'Renewable Energy', 'Autotronics', 'Petroleum Technology'],
+        url: 'https://nctu.edu.eg/en/home-page/',
+        newsQueryAr: 'جامعة القاهرة الجديدة التكنولوجية',
+        newsQueryEn: 'New Cairo Technological University NCTU'
+      },
+      {
+        id: 'gu',
+        cat: 'national',
+        nameAr: 'جامعة الجلالة (GU)',
+        nameEn: 'Galala University (GU)',
+        cityAr: 'هضبة الجلالة، السويس',
+        cityEn: 'Galala Plateau, Suez',
+        descAr: 'جامعة أهلية تقدم أكثر من 45 برنامجاً دراسياً وشراكات درجات مزدوجة مع جامعة أريزونا ستيت (ASU).',
+        descEn: 'National university offering 45+ accredited programs and dual-degree pathways powered by Arizona State University.',
+        facultiesAr: ['الطب', 'الهندسة', 'علوم الحاسب', 'الصيدلة', 'الإعلام والاتصال'],
+        facultiesEn: ['Medicine', 'Engineering', 'Computer Science', 'Pharmacy', 'Media & Communication'],
+        url: 'https://www.gu.edu.eg/',
+        newsQueryAr: 'جامعة الجلالة',
+        newsQueryEn: 'Galala University Egypt'
+      },
+      {
+        id: 'aiu',
+        cat: 'national',
+        nameAr: 'جامعة العلمين الدولية (AIU)',
+        nameEn: 'Alamein International University (AIU)',
+        cityAr: 'مدينة العلمين الجديدة',
+        cityEn: 'New Alamein City',
+        descAr: 'جامعة أهلية دولية ذكية في الساحل الشمالي تركز على البرامج البينية والبحث العلمي والابتكار.',
+        descEn: 'Modern international national university in New Alamein focusing on interdisciplinary programs and innovation.',
+        facultiesAr: ['علوم وهندسة الحاسب', 'الصيدلة', 'طب الأسنان', 'الهندسة', 'الفنون والتصميم'],
+        facultiesEn: ['Computer Science & Eng', 'Pharmacy', 'Dentistry', 'Engineering', 'Arts & Design'],
+        url: 'https://aiu.edu.eg/',
+        newsQueryAr: 'جامعة العلمين الدولية',
+        newsQueryEn: 'Alamein International University AIU'
+      },
+      {
+        id: 'ksiu',
+        cat: 'national',
+        nameAr: 'جامعة الملك سلمان الدولية (KSIU)',
+        nameEn: 'King Salman International University (KSIU)',
+        cityAr: 'الطور · شرم الشيخ · رأس سدر',
+        cityEn: 'El-Tur · Sharm El-Sheikh · Ras Sudr',
+        descAr: 'جامعة أهلية ذكية بثلاثة أفرع في جنوب سيناء تضم 63 برنامجاً في 17 مجالاً دراسياً.',
+        descEn: 'Smart national university across three Sinai campuses featuring 63 programs across 17 fields.',
+        facultiesAr: ['الطب', 'علوم الحاسب', 'السياحة والضيافة', 'الصيدلة', 'العلوم الإدارية'],
+        facultiesEn: ['Medicine', 'Computer Science', 'Tourism & Hospitality', 'Pharmacy', 'Administrative Sciences'],
+        url: 'https://ksiu.edu.eg/',
+        newsQueryAr: 'جامعة الملك سلمان الدولية',
+        newsQueryEn: 'King Salman International University KSIU'
+      },
+      {
+        id: 'ejust',
+        cat: 'national',
+        nameAr: 'الجامعة المصرية اليابانية (E-JUST)',
+        nameEn: 'Egypt-Japan University of Science and Technology (E-JUST)',
+        cityAr: 'برج العرب الجديدة، الإسكندرية',
+        cityEn: 'New Borg El Arab, Alexandria',
+        descAr: 'جامعة بحثية مصرية يابانية رائدة في الهندسة والعلوم التطبيقية والتكنولوجيا المتقدمة مع سكن طلابي ذكي.',
+        descEn: 'Flagship Egyptian-Japanese research university specializing in engineering, science, and deep tech.',
+        facultiesAr: ['الهندسة', 'علوم الحاسب وتكنولوجيا المعلومات', 'الأعمال الدولية', 'العلوم الأساسية والتطبيقية'],
+        facultiesEn: ['Engineering', 'CS & IT', 'International Business', 'Basic & Applied Sciences'],
+        url: 'https://ejust.edu.eg/',
+        newsQueryAr: 'الجامعة المصرية اليابانية E-JUST',
+        newsQueryEn: 'E-JUST Egypt-Japan University'
+      },
+      {
+        id: 'auc',
+        cat: 'private',
+        nameAr: 'الجامعة الأمريكية بالقاهرة (AUC)',
+        nameEn: 'The American University in Cairo (AUC)',
+        cityAr: 'القاهرة الجديدة · التحرير',
+        cityEn: 'New Cairo · Tahrir Square',
+        descAr: 'جامعة خاصة معتمدة أمريكياً تقدم تخصصات متعددة في العلوم والهندسة والإدارة والفنون والعلوم الإنسانية.',
+        descEn: 'Leading U.S.-accredited liberal arts university offering up to 39 undergraduate majors in Cairo.',
+        facultiesAr: ['العلوم والهندسة', 'إدارة الأعمال', 'الشؤون الدولية', 'الإنسانيات والعلوم الاجتماعية'],
+        facultiesEn: ['Sciences & Engineering', 'Business', 'Global Affairs', 'Humanities & Social Sciences'],
+        url: 'https://www.aucegypt.edu/',
+        newsQueryAr: 'الجامعة الأمريكية بالقاهرة AUC',
+        newsQueryEn: 'American University in Cairo AUC'
+      },
+      {
+        id: 'bue',
+        cat: 'private',
+        nameAr: 'الجامعة البريطانية في مصر (BUE)',
+        nameEn: 'The British University in Egypt (BUE)',
+        cityAr: 'مدينة الشروق، القاهرة',
+        cityEn: 'El Sherouk City, Cairo',
+        descAr: 'جامعة خاصة معتمدة من المجلس الأعلى للجامعات بنظام شراكة بريطانية في الهندسة والطب والتصميم والإدارة.',
+        descEn: 'Private university accredited by SCU with UK academic partnerships across engineering, health, and design.',
+        facultiesAr: ['الهندسة', 'المعلوماتية وعلوم الحاسب', 'طب الأسنان', 'الصيدلة', 'الحقوق والإدارة'],
+        facultiesEn: ['Engineering', 'Informatics & CS', 'Dentistry', 'Pharmacy', 'Law & Business'],
+        url: 'https://www.bue.edu.eg/',
+        newsQueryAr: 'الجامعة البريطانية في مصر BUE',
+        newsQueryEn: 'British University in Egypt BUE'
+      }
+    ];
+
+    const state = {
+      lang: localStorage.getItem('masar_lang') || 'ar',
+      theme: localStorage.getItem('masar_theme') || 'dark',
+      view: 'unis',
+      cat: 'all',
+      q: '',
+      saved: JSON.parse(localStorage.getItem('masar_saved') || '[]'),
+      compare: [],
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      const t = I18N[state.lang];
+      $('themeIcon').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      $('themeLabel').textContent = state.theme === 'dark' ? t.themeLight : t.themeDark;
+      localStorage.setItem('masar_theme', state.theme);
+    }
+
+    function applyLang() {
+      const t = I18N[state.lang];
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      $('brandName').textContent = t.brandName;
+      $('brandSub').textContent = t.brandSub;
+      $('brandLogo').textContent = t.brandLogo;
+      $('langLabel').textContent = t.langLabel;
+      $('heroEyebrow').textContent = t.heroEyebrow;
+      $('heroTitle').textContent = t.heroTitle;
+      $('heroDesc').textContent = t.heroDesc;
+      $('searchInput').placeholder = t.searchPlaceholder;
+      $('portalTansik').textContent = t.portalTansik;
+      $('portalScu').textContent = t.portalScu;
+      $('tabUnis').textContent = t.tabUnis;
+      $('tabNews').textContent = t.tabNews;
+      $('tabSaved').innerHTML = `${t.tabSaved} (<span id="savedCount">${state.saved.length}</span>)`;
+      $('fAll').textContent = t.fAll;
+      $('fPublic').textContent = t.fPublic;
+      $('fTech').textContent = t.fTech;
+      $('fNational').textContent = t.fNational;
+      $('fPrivate').textContent = t.fPrivate;
+      $('newsSearchInput').placeholder = t.newsPlaceholder;
+      $('newsRefreshBtn').textContent = t.newsRefresh;
+      $('openCompareBtn').textContent = t.compareBtn;
+      $('disclaimerBox').textContent = t.disclaimer;
+      $('footerLine').textContent = t.footerLine;
+      applyTheme();
+      renderAll();
+      localStorage.setItem('masar_lang', state.lang);
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function buildCard(u) {
+      const t = I18N[state.lang];
+      const isAr = state.lang === 'ar';
+      const name = isAr ? u.nameAr : u.nameEn;
+      const city = isAr ? u.cityAr : u.cityEn;
+      const desc = isAr ? u.descAr : u.descEn;
+      const facs = isAr ? u.facultiesAr : u.facultiesEn;
+      const isSaved = state.saved.includes(u.id);
+      const isCmp = state.compare.includes(u.id);
+
+      return `
+        <article class="card">
+          <div class="card-top">
+            <span class="type-badge ${u.cat}">${esc(t.catLabels[u.cat])}</span>
+            <div class="card-actions-mini">
+              <button type="button" class="icon-btn ${isCmp ? 'active' : ''}" data-cmp="${u.id}" title="${esc(t.compareTitle)}">⚖️</button>
+              <button type="button" class="icon-btn ${isSaved ? 'active' : ''}" data-save="${u.id}" title="${esc(t.saveTitle)}">${isSaved ? '★' : '☆'}</button>
+            </div>
+          </div>
+          <div>
+            <h3>${esc(name)}</h3>
+            <div class="card-meta">📍 ${esc(city)}</div>
+          </div>
+          <p class="card-desc">${esc(desc)}</p>
+          <div class="chips">${facs.map(f => `<span class="chip">${esc(f)}</span>`).join('')}</div>
+          <div class="card-footer">
+            <a class="btn-primary" href="${esc(u.url)}" target="_blank" rel="noopener noreferrer">${esc(t.officialBtn)}</a>
+            <button type="button" class="btn-secondary" data-news="${u.id}">${esc(t.newsBtn)}</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function filteredUniversities() {
+      const q = state.q.trim().toLowerCase();
+      return UNIVERSITIES.filter(u => {
+        if (state.cat !== 'all' && u.cat !== state.cat) return false;
+        if (!q) return true;
+        const hay = [
+          u.nameAr, u.nameEn, u.cityAr, u.cityEn, u.descAr, u.descEn,
+          ...u.facultiesAr, ...u.facultiesEn
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function bindCardButtons(container) {
+      container.querySelectorAll('[data-save]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-save');
+          if (state.saved.includes(id)) state.saved = state.saved.filter(x => x !== id);
+          else state.saved.push(id);
+          localStorage.setItem('masar_saved', JSON.stringify(state.saved));
+          renderAll();
+        });
+      });
+
+      container.querySelectorAll('[data-cmp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-cmp');
+          if (state.compare.includes(id)) {
+            state.compare = state.compare.filter(x => x !== id);
+          } else {
+            if (state.compare.length >= 3) {
+              alert(I18N[state.lang].compareMax);
+              return;
+            }
+            state.compare.push(id);
+          }
+          renderAll();
+        });
+      });
+
+      container.querySelectorAll('[data-news]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const u = UNIVERSITIES.find(x => x.id === btn.getAttribute('data-news'));
+          if (u) openNewsModal(u);
+        });
+      });
+    }
+
+    function renderAll() {
+      const t = I18N[state.lang];
+      const list = filteredUniversities();
+      $('resultCount').textContent = t.results(list.length);
+      $('uniGrid').innerHTML = list.length ? list.map(buildCard).join('') : `<div class="empty">${esc(t.noResults)}</div>`;
+      bindCardButtons($('uniGrid'));
+
+      const savedList = UNIVERSITIES.filter(u => state.saved.includes(u.id));
+      const sc = $('savedCount');
+      if (sc) sc.textContent = savedList.length;
+      $('savedGrid').innerHTML = savedList.length ? savedList.map(buildCard).join('') : `<div class="empty">${esc(t.noSaved)}</div>`;
+      bindCardButtons($('savedGrid'));
+
+      const bar = $('compareBar');
+      if (state.compare.length > 0) {
+        $('compareText').textContent = t.compareSelected(state.compare.length);
+        bar.classList.add('show');
+      } else {
+        bar.classList.remove('show');
+      }
+    }
+
+    function googleNewsUrl(query) {
+      const hl = state.lang === 'ar' ? 'ar&gl=EG&ceid=EG:ar' : 'en-US&gl=EG&ceid=EG:en';
+      return `https://news.google.com/search?q=${encodeURIComponent(query)}&hl=${hl}`;
+    }
+
+    async function fetchLiveNews(query, targetEl, statusEl) {
+      const t = I18N[state.lang];
+      const defaultQ = state.lang === 'ar' ? 'الجامعات المصرية التنسيق' : 'Egyptian universities admissions';
+      const finalQ = (query || '').trim() || defaultQ;
+      statusEl.textContent = t.newsLoading;
+      targetEl.innerHTML = '';
+      try {
+        const resp = await fetch(`/api/news?q=${encodeURIComponent(finalQ)}&lang=${state.lang}`, { cache: 'no-store' });
+        if (!resp.ok) throw new Error('offline');
+        const data = await resp.json();
+        if (!data || !data.ok || !Array.isArray(data.items) || !data.items.length) throw new Error('empty');
+        statusEl.textContent = t.newsLiveOk;
+        targetEl.innerHTML = data.items.map(it => `
+          <a class="news-card" href="${esc(it.link)}" target="_blank" rel="noopener noreferrer">
+            <div class="news-title">${esc(it.title)}</div>
+            <div class="news-meta">
+              ${it.source ? `<span>📰 ${esc(it.source)}</span>` : ''}
+              ${it.pubDate ? `<span>🕒 ${esc(it.pubDate.slice(0, 16))}</span>` : ''}
+            </div>
+          </a>
+        `).join('');
+      } catch (_) {
+        statusEl.textContent = '';
+        targetEl.innerHTML = `
+          <div class="empty">
+            <div style="margin-bottom:12px;">${esc(t.newsFallback)}</div>
+            <a class="btn-primary" style="display:inline-block; padding:10px 18px;" href="${googleNewsUrl(finalQ)}" target="_blank" rel="noopener noreferrer">${esc(t.openGoogleNews)}</a>
+          </div>
+        `;
+      }
+    }
+
+    function openNewsModal(u) {
+      const t = I18N[state.lang];
+      const name = state.lang === 'ar' ? u.nameAr : u.nameEn;
+      const q = state.lang === 'ar' ? u.newsQueryAr : u.newsQueryEn;
+      $('modalTitle').textContent = t.newsModalPrefix + name;
+      $('modalBody').innerHTML = `<div id="mNewsStatus" class="card-meta" style="margin-bottom:10px;"></div><div id="mNewsList" class="grid" style="grid-template-columns:1fr;"></div>`;
+      $('modalBackdrop').classList.add('open');
+      fetchLiveNews(q, $('mNewsList'), $('mNewsStatus'));
+    }
+
+    function openCompareModal() {
+      const t = I18N[state.lang];
+      const isAr = state.lang === 'ar';
+      const items = UNIVERSITIES.filter(u => state.compare.includes(u.id));
+      if (!items.length) return;
+      $('modalTitle').textContent = t.compareModalTitle;
+      $('modalBody').innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th></th>
+                ${items.map(u => `<th>${esc(isAr ? u.nameAr : u.nameEn)}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              <tr><th>${esc(t.rowType)}</th>${items.map(u => `<td>${esc(t.catLabels[u.cat])}</td>`).join('')}</tr>
+              <tr><th>${esc(t.rowCity)}</th>${items.map(u => `<td>${esc(isAr ? u.cityAr : u.cityEn)}</td>`).join('')}</tr>
+              <tr><th>${esc(t.rowAbout)}</th>${items.map(u => `<td>${esc(isAr ? u.descAr : u.descEn)}</td>`).join('')}</tr>
+              <tr><th>${esc(t.rowFaculties)}</th>${items.map(u => `<td>${esc((isAr ? u.facultiesAr : u.facultiesEn).join(' · '))}</td>`).join('')}</tr>
+              <tr><th>${esc(t.rowLink)}</th>${items.map(u => `<td><a class="portal-pill" href="${esc(u.url)}" target="_blank" rel="noopener noreferrer">${esc(t.visitSite)}</a></td>`).join('')}</tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+      $('modalBackdrop').classList.add('open');
+    }
+
+    function switchView(v) {
+      state.view = v;
+      document.querySelectorAll('.main-tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-view') === v));
+      $('viewUnis').classList.toggle('hidden', v !== 'unis');
+      $('viewNews').classList.toggle('hidden', v !== 'news');
+      $('viewSaved').classList.toggle('hidden', v !== 'saved');
+      if (v === 'news' && !$('newsList').innerHTML.trim()) {
+        fetchLiveNews($('newsSearchInput').value, $('newsList'), $('newsStatus'));
+      }
+    }
+
+    // Event bindings
+    $('langBtn').addEventListener('click', () => { state.lang = state.lang === 'ar' ? 'en' : 'ar'; applyLang(); });
+    $('themeBtn').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); });
+    $('searchInput').addEventListener('input', (e) => { state.q = e.target.value; renderAll(); });
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.cat = btn.getAttribute('data-cat');
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderAll();
+      });
+    });
+    document.querySelectorAll('.main-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
+    });
+    $('newsRefreshBtn').addEventListener('click', () => fetchLiveNews($('newsSearchInput').value, $('newsList'), $('newsStatus')));
+    $('newsSearchInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') fetchLiveNews($('newsSearchInput').value, $('newsList'), $('newsStatus'));
+    });
+    $('openCompareBtn').addEventListener('click', openCompareModal);
+    $('clearCompareBtn').addEventListener('click', () => { state.compare = []; renderAll(); });
+    $('modalClose').addEventListener('click', () => $('modalBackdrop').classList.remove('open'));
+    $('modalBackdrop').addEventListener('click', (e) => { if (e.target === $('modalBackdrop')) $('modalBackdrop').classList.remove('open'); });
+
+    applyLang();
+  </script>
+</body>
+</html>
