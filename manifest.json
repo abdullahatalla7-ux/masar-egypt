@@ -1,6 +1,6 @@
 {
-  "name": "مَسَار | دليل الجامعات المصرية",
-  "short_name": "مَسَار",
+  "name": "بوصلة | دليل الجامعات المصرية",
+  "short_name": "بوصلة",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#060a14",
@@ -16,3 +16,4 @@
     }
   ]
 }
+
