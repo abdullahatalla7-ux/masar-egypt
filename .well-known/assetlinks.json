@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.bawsala_egypt.twa",
+      "sha256_cert_fingerprints": [
+        "A5:84:4C:93:24:72:C6:36:A9:E9:9D:69:D9:94:54:3E:2A:11:3D:52:AC:99:60:85:5A:72:10:DA:E0:09:66:46"
+      ]
+    }
+  }
+]
+
