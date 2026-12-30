@@ -1,0 +1,384 @@
+import base64
+import json
+import os
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler
+
+ADMIN_ID = int(os.environ.get("ASSISTANT_ADMIN_ID", "6432107635"))
+OWNER = "abdullahatalla7-ux"
+REPOS = {
+    "bawsala-app": "بوصلة — تطبيق",
+    "masar-egypt": "بوصلة — موقع",
+    "batu-exams": "سَنَد (امتحانات)",
+    "batu-helper-bot": "بوت LMS",
+}
+FOLDERS = {
+    "root": "",
+    "wf": ".github/workflows/",
+    "api": "api/",
+}
+
+
+import re
+
+def _clean_filename(fname: str) -> str:
+    stem, ext = os.path.splitext(fname.strip())
+    stem = re.sub(r"\s*\(\d+\)\s*$", "", stem).strip()
+    return f"{stem}{ext}".lower().replace(" ", "_")
+
+
+def _resolve_filename(msg_obj: dict, default: str = "file.bin") -> str:
+    doc = msg_obj.get("document") or {}
+    caption = (msg_obj.get("caption") or "").strip()
+    if caption and "\n" not in caption and not caption.startswith("/") and len(caption) <= 80:
+        cand = os.path.basename(caption.replace("\\", "/"))
+        if cand:
+            return _clean_filename(cand)
+    return _clean_filename(doc.get("file_name", default))
+
+def _env(name: str) -> str:
+    return os.environ.get(name, "").strip()
+
+
+def _tg(method: str, payload: dict) -> dict:
+    token = _env("ASSISTANT_BOT_TOKEN")
+    if not token:
+        return {"ok": False, "error": "missing ASSISTANT_BOT_TOKEN"}
+    url = f"https://api.telegram.org/bot{token}/{method}"
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=12) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
+def _tg_download_file(file_id: str) -> tuple[str, bytes]:
+    token = _env("ASSISTANT_BOT_TOKEN")
+    info = _tg("getFile", {"file_id": file_id})
+    if not info.get("ok"):
+        raise RuntimeError(f"getFile failed: {info}")
+    file_path = info["result"]["file_path"]
+    name = os.path.basename(file_path)
+    dl_url = f"https://api.telegram.org/file/bot{token}/{file_path}"
+    with urllib.request.urlopen(dl_url, timeout=20) as r:
+        return name, r.read()
+
+
+def _gh(method: str, path: str, body: dict | None = None) -> tuple[int, dict]:
+    token = _env("GITHUB_TOKEN")
+    url = f"https://api.github.com{path}"
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "3TA-Assistant-Bot",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=18) as r:
+            raw = r.read().decode("utf-8")
+            return r.status, (json.loads(raw) if raw else {})
+    except urllib.error.HTTPError as e:
+        raw = e.read().decode("utf-8", errors="ignore")
+        try:
+            return e.code, json.loads(raw)
+        except Exception:
+            return e.code, {"message": raw[:300]}
+
+
+def _gh_put_file(repo: str, path: str, content_bytes: bytes, message: str) -> tuple[bool, str]:
+    enc_path = urllib.parse.quote(path.lstrip("/"), safe="/")
+    status, existing = _gh("GET", f"/repos/{OWNER}/{repo}/contents/{enc_path}")
+    sha = existing.get("sha") if status == 200 else None
+    payload = {
+        "message": message,
+        "content": base64.b64encode(content_bytes).decode("ascii"),
+        "branch": "main",
+    }
+    if sha:
+        payload["sha"] = sha
+    code, res = _gh("PUT", f"/repos/{OWNER}/{repo}/contents/{enc_path}", payload)
+    if code in (200, 201):
+        url = res.get("content", {}).get("html_url", f"https://github.com/{OWNER}/{repo}")
+        return True, url
+    return False, res.get("message", f"HTTP {code}")
+
+
+def _send(chat_id: int, text: str, buttons: list | None = None) -> None:
+    payload = {"chat_id": chat_id, "text": text, "disable_web_page_preview": True}
+    if buttons:
+        payload["reply_markup"] = {"inline_keyboard": buttons}
+    _tg("sendMessage", payload)
+
+
+def _main_menu(chat_id: int) -> None:
+    _send(
+        chat_id,
+        "مركز قيادة 3TA — جميع الأنظمة خضراء، في انتظار أمرك.\n\n"
+        "• ابعت أي ملف (واكتب اسمه الجديد في الوصف لو عاوز تغيّره، زي index.html) وهرفعه فوق القديم فوراً.\n"
+        "• ابعت /notice نص التنبيه لنشر تنبيه في بوصلة فوراً.\n"
+        "• أو كلمني عادي في أي فكرة أو منشور:",
+        [
+            [{"text": "🔎 حالة آخر بيلد (بوصلة)", "callback_data": "act:build"}],
+            [{"text": "📦 حالة الـ 4 مشاريع", "callback_data": "act:status"}],
+            [{"text": "📰 فحص المواقع الرسمية", "callback_data": "act:news"}],
+        ],
+    )
+
+
+def _check_build(chat_id: int) -> None:
+    code, data = _gh("GET", f"/repos/{OWNER}/bawsala-app/actions/runs?per_page=1")
+    if code != 200 or not data.get("workflow_runs"):
+        _send(chat_id, f"تعذر قراءة Actions (HTTP {code}). تأكد من صلاحية Actions في GITHUB_TOKEN.")
+        return
+    run = data["workflow_runs"][0]
+    status = run.get("status")
+    conclusion = run.get("conclusion")
+    title = run.get("display_title") or run.get("name", "build")
+    url = run.get("html_url", "")
+    if status != "completed":
+        _send(chat_id, f"⏳ البيلد شغال دلوقتي:\n{title}\n{url}")
+        return
+    if conclusion == "success":
+        _send(chat_id, f"✅ آخر بيلد طلع أخضر!\n{title}\n{url}")
+        return
+    # Fetch failed job summary
+    jobs_code, jobs_data = _gh("GET", f"/repos/{OWNER}/bawsala-app/actions/runs/{run['id']}/jobs")
+    failed_step = "غير محدد"
+    if jobs_code == 200:
+        for job in jobs_data.get("jobs", []):
+            for st in job.get("steps", []):
+                if st.get("conclusion") == "failure":
+                    failed_step = f"{job.get('name', 'job')} → {st.get('name', 'step')}"
+                    break
+    _send(
+        chat_id,
+        f"❌ آخر بيلد فشل ({conclusion})\n"
+        f"• العنوان: {title}\n"
+        f"• الخطوة اللي وقعت: {failed_step}\n"
+        f"• الرابط: {url}",
+    )
+
+
+def _check_status(chat_id: int) -> None:
+    lines = ["📦 حالة مشاريع 3TA:"]
+    for repo, label in REPOS.items():
+        code, data = _gh("GET", f"/repos/{OWNER}/{repo}/commits?per_page=1")
+        if code == 200 and isinstance(data, list) and data:
+            msg = data[0]["commit"]["message"].splitlines()[0][:55]
+            lines.append(f"• {label} ({repo}):\n  {msg}")
+        else:
+            lines.append(f"• {label} ({repo}): خطأ {code}")
+    _send(chat_id, "\n".join(lines))
+
+
+def _check_official_portals(chat_id: int) -> None:
+    portals = [
+        ("بوابة التنسيق", "https://tansik.digital.gov.eg"),
+        ("وزارة التعليم العالي", "https://mohesr.gov.eg/"),
+    ]
+    lines = ["📰 حالة المواقع الرسمية:"]
+    for label, url in portals:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=10) as r:
+                lines.append(f"✅ {label}: شغال (HTTP {r.status})")
+        except Exception as e:
+            lines.append(f"⚠️ {label}: {str(e)[:60]}")
+    lines.append("\nلنشر تنبيه سريع للطلاب ابعت:\n/notice نص التنبيه هنا")
+    _send(chat_id, "\n".join(lines))
+
+
+def _publish_notice(chat_id: int, text: str) -> None:
+    notice = {
+        "textAr": text.strip(),
+        "textEn": "",
+        "link": "https://tansik.digital.gov.eg",
+        "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    ok, info = _gh_put_file(
+        "bawsala-app",
+        "notice.json",
+        json.dumps(notice, ensure_ascii=False, indent=2).encode("utf-8"),
+        "Update notice.json via 3TA Assistant",
+    )
+    if ok:
+        _send(chat_id, f"✅ تم نشر التنبيه في بوصلة!\n«{text.strip()}»\n{info}")
+    else:
+        _send(chat_id, f"❌ فشل تحديث notice.json: {info}")
+
+
+def _ask_gemini(prompt: str) -> str:
+    key = _env("GEMINI_API_KEY")
+    if not key:
+        return "GEMINI_API_KEY مش متضاف على Vercel."
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={key}"
+    system_prompt = (
+        "أنت المساعد الشخصي 3TA Assistant للمطور عبدالله عطالله (توقيعه 3TA). "
+        "رد بالمصري المختصر المفيد، وساعده في صياغة تنبيهات ومنشورات تسويق لتطبيق بوصلة."
+    )
+    body = {
+        "contents": [{"parts": [{"text": f"{system_prompt}\n\nسؤال عبدالله: {prompt}"}]}],
+    }
+    req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=18) as r:
+            res = json.loads(r.read().decode("utf-8"))
+            return res["candidates"][0]["content"]["parts"][0]["text"][:3500]
+    except Exception as e:
+        return f"تعذر الرد حالياً: {str(e)[:120]}"
+
+
+class handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        if qs.get("setup") == ["1"]:
+            host = self.headers.get("Host", "")
+            hook_url = f"https://{host}/api/assistant"
+            res = _tg("setWebhook", {"url": hook_url})
+            self._reply(200, {"webhook": hook_url, "telegram": res})
+            return
+        self._reply(200, {"ok": True, "service": "3TA Assistant Bot"})
+
+    def do_POST(self):
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            update = json.loads(self.rfile.read(length).decode("utf-8"))
+        except Exception:
+            self._reply(200, {"ok": True})
+            return
+
+        # Callback buttons
+        if "callback_query" in update:
+            cq = update["callback_query"]
+            uid = cq.get("from", {}).get("id")
+            if uid != ADMIN_ID:
+                self._reply(200, {"ok": True})
+                return
+            _tg("answerCallbackQuery", {"callback_query_id": cq["id"]})
+            chat_id = cq["message"]["chat"]["id"]
+            data = cq.get("data", "")
+
+            if data == "act:cancel":
+                _send(chat_id, "تم الإلغاء.")
+            elif data == "act:build":
+                _check_build(chat_id)
+            elif data == "act:status":
+                _check_status(chat_id)
+            elif data == "act:news":
+                _check_official_portals(chat_id)
+            elif data.startswith("repo:"):
+                repo = data.split(":", 1)[1]
+                reply_to = cq["message"].get("reply_to_message")
+                if not reply_to or "document" not in reply_to:
+                    _send(chat_id, "ابعت الملف الأول عشان أرفعه!")
+                else:
+                    fname = _resolve_filename(reply_to, "file")
+                    _tg(
+                        "editMessageText",
+                        {
+                            "chat_id": chat_id,
+                            "message_id": cq["message"]["message_id"],
+                            "text": f"المشروع: {repo}\nالملف: {fname}\nاختار مكان الرفع:",
+                            "reply_markup": {
+                                "inline_keyboard": [
+                                    [{"text": "📁 الصفحة الرئيسية (root)", "callback_data": f"do:{repo}:root"}],
+                                    [{"text": "⚙️ .github/workflows/", "callback_data": f"do:{repo}:wf"}],
+                                    [{"text": "🔌 api/", "callback_data": f"do:{repo}:api"}],
+                                    [{"text": "❌ إلغاء", "callback_data": "act:cancel"}],
+                                ]
+                            },
+                        },
+                    )
+            elif data.startswith("do:"):
+                _, repo, folder_key = data.split(":", 2)
+                reply_to = cq["message"].get("reply_to_message")
+                if not reply_to or "document" not in reply_to:
+                    _send(chat_id, "لم أجد الملف الأصلي، ابعته تاني!")
+                else:
+                    doc = reply_to["document"]
+                    fname = _resolve_filename(reply_to, "file.bin")
+                    prefix = FOLDERS.get(folder_key, "")
+                    target_path = f"{prefix}{fname}"
+                    try:
+                        _, raw_bytes = _tg_download_file(doc["file_id"])
+                        ok, info = _gh_put_file(repo, target_path, raw_bytes, f"Upload {target_path} via 3TA Assistant")
+                        if ok:
+                            extra = "\n\nاستنى دقيقتين واضغط «حالة آخر بيلد» لمتابعة النتيجة!" if repo == "bawsala-app" else ""
+                            _send(chat_id, f"✅ اترفع بنجاح!\n• {repo}/{target_path}\n{info}{extra}")
+                        else:
+                            _send(chat_id, f"❌ فشل الرفع: {info}")
+                    except Exception as e:
+                        _send(chat_id, f"❌ خطأ أثناء التحميل/الرفع: {str(e)[:180]}")
+            self._reply(200, {"ok": True})
+            return
+
+        # Messages
+        msg = update.get("message") or {}
+        uid = msg.get("from", {}).get("id")
+        if uid != ADMIN_ID:
+            self._reply(200, {"ok": True})
+            return
+        chat_id = msg["chat"]["id"]
+
+        # File upload -> show inline repo buttons
+        if "document" in msg:
+            doc = msg["document"]
+            fname = _resolve_filename(msg, "file")
+            suggested = ""
+            low = fname.lower()
+            if "bawsala-app" in low or low == "build_apk.yml" or low == "bawsala_data.json" or low == "notice.json":
+                suggested = "\n💡 مقترح: bawsala-app"
+            elif low in ("index.html", "manifest.json", "sw.js", "ask.py", "assistant.py"):
+                suggested = "\n💡 مقترح: masar-egypt"
+            elif "sanad" in low:
+                suggested = "\n💡 مقترح: batu-exams"
+            elif "webhook" in low:
+                suggested = "\n💡 مقترح: batu-helper-bot"
+            buttons = [[{"text": f"{label} ({repo})", "callback_data": f"repo:{repo}"}] for repo, label in REPOS.items()]
+            buttons.append([{"text": "❌ إلغاء", "callback_data": "act:cancel"}])
+            _tg(
+                "sendMessage",
+                {
+                    "chat_id": chat_id,
+                    "text": f"استلمت الملف: `{fname}`{suggested}\nاختار المشروع اللي عاوز ترفعه فيه:",
+                    "reply_to_message_id": msg["message_id"],
+                    "reply_markup": {"inline_keyboard": buttons},
+                },
+            )
+            self._reply(200, {"ok": True})
+            return
+
+        text = (msg.get("text") or "").strip()
+        if not text:
+            self._reply(200, {"ok": True})
+            return
+        if text in ("/start", "/menu", "قائمة"):
+            _main_menu(chat_id)
+        elif text.startswith("/notice "):
+            _publish_notice(chat_id, text[len("/notice "):])
+        elif text in ("/status", "الحالة"):
+            _check_status(chat_id)
+        elif text in ("/build", "البيلد"):
+            _check_build(chat_id)
+        elif text in ("/news", "الأخبار"):
+            _check_official_portals(chat_id)
+        else:
+            _send(chat_id, _ask_gemini(text))
+
+        self._reply(200, {"ok": True})
+
+    def _reply(self, code: int, body: dict):
+        raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
