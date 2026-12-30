@@ -870,6 +870,96 @@
   }
   .b3ta-footer strong { color: #0f766e; letter-spacing: .8px; }
 </style>
+
+<style id="b39Styles">
+  /* === BAWSALA v3.9 Global Search & Rich University Explorer (3TA) === */
+  #b39Fab {
+    position: fixed; left: 16px; bottom: 18px; z-index: 9980;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 18px; border-radius: 999px; border: 1px solid rgba(16,185,129,.45);
+    background: linear-gradient(135deg, #059669, #0d9488); color: #fff;
+    font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 10px 28px rgba(5,150,105,.38); transition: transform .15s, box-shadow .15s;
+  }
+  #b39Fab:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(5,150,105,.48); }
+  .b39-backdrop {
+    position: fixed; inset: 0; z-index: 9990;
+    background: rgba(2,6,23,.76); backdrop-filter: blur(8px);
+    display: none; align-items: flex-start; justify-content: center;
+    padding: 28px 12px 20px; overflow-y: auto;
+  }
+  .b39-backdrop.open { display: flex; }
+  .b39-modal {
+    width: 100%; max-width: 780px; border-radius: 24px;
+    background: #0f172a; color: #f8fafc; border: 1px solid rgba(148,163,184,.25);
+    box-shadow: 0 24px 64px rgba(0,0,0,.55); overflow: hidden;
+    font-family: 'Cairo', 'Tajawal', system-ui, sans-serif; direction: rtl;
+  }
+  .b39-head { padding: 16px 18px; border-bottom: 1px solid rgba(148,163,184,.18); display: flex; align-items: center; gap: 10px; }
+  .b39-search-inp {
+    flex: 1; background: #020617; color: #f8fafc; border: 1px solid rgba(148,163,184,.3);
+    border-radius: 14px; padding: 11px 14px; font-size: 14px; font-weight: 700; outline: none; font-family: inherit;
+  }
+  .b39-search-inp:focus { border-color: #10b981; }
+  .b39-close {
+    background: #1e293b; color: #cbd5e1; border: 1px solid rgba(148,163,184,.25);
+    border-radius: 12px; padding: 8px 12px; font-weight: 800; font-size: 12px; cursor: pointer;
+  }
+  .b39-filters { padding: 10px 18px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-bottom: 1px solid rgba(148,163,184,.12); background: rgba(2,6,23,.4); }
+  .b39-chip {
+    padding: 6px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    background: #1e293b; color: #cbd5e1; border: 1px solid rgba(148,163,184,.25); font-family: inherit;
+  }
+  .b39-chip.active { background: rgba(16,185,129,.22); color: #6ee7b7; border-color: #10b981; }
+  .b39-select, .b39-score-inp {
+    background: #020617; color: #e2e8f0; border: 1px solid rgba(148,163,184,.28);
+    border-radius: 10px; padding: 6px 10px; font-size: 11.5px; font-weight: 700; font-family: inherit; outline: none;
+  }
+  .b39-score-inp { width: 92px; }
+  .b39-list { max-height: 58vh; overflow-y: auto; padding: 12px 18px 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .b39-card {
+    text-align: right; background: #020617; border: 1px solid rgba(148,163,184,.2);
+    border-radius: 16px; padding: 12px 14px; cursor: pointer; transition: border-color .15s, transform .15s;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .b39-card:hover { border-color: #10b981; transform: translateY(-2px); }
+  .b39-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; width: fit-content; }
+  .b39-pub { background: rgba(16,185,129,.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,.35); }
+  .b39-nat { background: rgba(56,189,248,.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,.35); }
+  .b39-pri { background: rgba(245,158,11,.16); color: #fcd34d; border: 1px solid rgba(245,158,11,.35); }
+  .b39-tec { background: rgba(168,85,247,.16); color: #d8b4fe; border: 1px solid rgba(168,85,247,.35); }
+  .b39-detail-body { padding: 18px; max-height: 75vh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .b39-fac { display: inline-block; padding: 5px 10px; margin: 3px; border-radius: 10px; font-size: 11.5px; font-weight: 700; background: #1e293b; color: #e2e8f0; border: 1px solid rgba(148,163,184,.2); }
+  .b39-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .b39-btn {
+    padding: 9px 13px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer;
+    border: 1px solid rgba(148,163,184,.25); background: #1e293b; color: #f8fafc; font-family: inherit;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .b39-btn-primary { background: linear-gradient(135deg, #10b981, #06b6d4); color: #020617; border: none; }
+  .b39-btn-warn { background: rgba(245,158,11,.18); color: #fde68a; border-color: rgba(245,158,11,.4); }
+  .b39-btn-wa { background: rgba(34,197,94,.18); color: #86efac; border-color: rgba(34,197,94,.4); }
+  .b39-box { background: #020617; border: 1px solid rgba(148,163,184,.18); border-radius: 14px; padding: 12px 14px; }
+  .b39-cmp-bar {
+    position: fixed; right: 16px; bottom: 18px; z-index: 9980;
+    background: #0f172a; color: #f8fafc; border: 1px solid #10b981;
+    border-radius: 999px; padding: 10px 16px; font-size: 12px; font-weight: 800;
+    box-shadow: 0 10px 28px rgba(0,0,0,.45); display: none; align-items: center; gap: 8px; cursor: pointer;
+  }
+  .b39-cmp-bar.show { display: inline-flex; }
+  .b39-toast {
+    position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); z-index: 10020;
+    background: #10b981; color: #020617; padding: 9px 18px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 800; box-shadow: 0 10px 24px rgba(0,0,0,.4); display: none;
+  }
+  .b39-toast.show { display: block; }
+  .b39-hist-row { padding: 8px 18px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11px; color: #94a3b8; }
+  @media (max-width: 600px) {
+    .b39-list { grid-template-columns: 1fr; }
+    #b39Fab { padding: 11px 14px; font-size: 12px; }
+  }
+</style>
+
 </head>
 <body>
   <div class="container">
@@ -1919,6 +2009,363 @@
     };
   });
   renderQuiz();
+})();
+</script>
+
+
+<button id="b39Fab" type="button" title="ابحث في 135 جامعة (Ctrl+K)">🔍 ابحث عن جامعة</button>
+<button id="b39CmpBar" class="b39-cmp-bar" type="button">⚖️ قارن (<span id="b39CmpCnt">0</span>)</button>
+<div id="b39Toast" class="b39-toast"></div>
+
+<!-- Global Search Overlay -->
+<div id="b39SearchModal" class="b39-backdrop" role="dialog" aria-modal="true">
+  <div class="b39-modal">
+    <div class="b39-head">
+      <span style="font-size:18px">🔍</span>
+      <input id="b39SearchInp" class="b39-search-inp" type="search" placeholder="ابحث باسم الجامعة، الكلية (مثلاً: طب، هندسة)، أو المحافظة..." />
+      <button id="b39SearchClose" class="b39-close" type="button">✕ إغلاق</button>
+    </div>
+    <div class="b39-filters">
+      <button class="b39-chip active" data-b39-cat="all" type="button">الكل</button>
+      <button class="b39-chip" data-b39-cat="public" type="button">حكومي</button>
+      <button class="b39-chip" data-b39-cat="national" type="button">أهلية</button>
+      <button class="b39-chip" data-b39-cat="private" type="button">خاصة</button>
+      <button class="b39-chip" data-b39-cat="tech" type="button">تكنولوجية</button>
+      <button class="b39-chip" data-b39-cat="fav" type="button">⭐ المفضلة</button>
+      <select id="b39CitySel" class="b39-select"><option value="">كل المحافظات</option></select>
+      <input id="b39ScoreInp" class="b39-score-inp" type="number" min="40" max="100" step="0.5" placeholder="مجموعك %" title="اكتب نسبتك المئوية لمشاهدة مؤشر القبول التقريبي" />
+    </div>
+    <div id="b39HistRow" class="b39-hist-row"></div>
+    <div id="b39ResultsCount" style="padding:8px 18px 0;font-size:11.5px;color:#94a3b8;font-weight:700"></div>
+    <div id="b39Results" class="b39-list"></div>
+  </div>
+</div>
+
+<!-- Full University Detail Modal -->
+<div id="b39DetailModal" class="b39-backdrop" role="dialog" aria-modal="true">
+  <div class="b39-modal">
+    <div class="b39-head" style="justify-content:space-between">
+      <div style="min-width:0">
+        <div id="b39DetBadges" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px"></div>
+        <div id="b39DetTitle" style="font-size:19px;font-weight:900"></div>
+        <div id="b39DetSub" style="font-size:12px;color:#94a3b8"></div>
+      </div>
+      <button id="b39DetailClose" class="b39-close" type="button">✕ إغلاق</button>
+    </div>
+    <div id="b39DetailBody" class="b39-detail-body"></div>
+  </div>
+</div>
+
+<!-- Quick Side-by-Side Compare Modal -->
+<div id="b39CmpModal" class="b39-backdrop" role="dialog" aria-modal="true">
+  <div class="b39-modal">
+    <div class="b39-head" style="justify-content:space-between">
+      <div style="font-size:16px;font-weight:900">⚖️ مقارنة سريعة بين الجامعات المختارة</div>
+      <button id="b39CmpClose" class="b39-close" type="button">✕ إغلاق</button>
+    </div>
+    <div id="b39CmpBody" class="b39-detail-body"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const K_FAV = 'bawsala_v39_favs';
+  const K_HIST = 'bawsala_v39_search_hist';
+  const K_CMP = 'bawsala_v39_cmp';
+  const K_WISH = 'bawsala_wishes_v37';
+
+  const loadJ = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
+  const saveJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+  function normAr(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[إأآا]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+      .replace(/[\u064B-\u065F]/g, '').replace(/\bال/g, '').replace(/\s+/g, ' ').trim();
+  }
+  function getUnis() {
+    try { return (typeof DATA !== 'undefined' && Array.isArray(DATA.universities)) ? DATA.universities : []; }
+    catch { return []; }
+  }
+  const CAT_LABEL = { public: 'حكومية', national: 'أهلية', private: 'خاصة', tech: 'تكنولوجية' };
+  const CAT_CLS = { public: 'b39-pub', national: 'b39-nat', private: 'b39-pri', tech: 'b39-tec' };
+
+  function toast(msg) {
+    const el = document.getElementById('b39Toast');
+    if (!el) return;
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function scoreHint(u, pct) {
+    if (!pct || isNaN(pct)) return '';
+    if (u.cat === 'public') return pct >= 78 ? '🟢 فرصة قوية (حكومي)' : pct >= 60 ? '🟡 حسب الكلية والشعبة' : '🔴 أعلى من المتوقع عادةً';
+    if (u.cat === 'national') return pct >= 62 ? '🟢 مرشح مناسب غالباً' : '🟡 حسب قواعد العام الحالي';
+    if (u.cat === 'private') return pct >= 55 ? '🟢 مرشح مناسب غالباً' : '🟡 راجع الحد الأدنى للكليات';
+    if (u.cat === 'tech') return pct >= 55 ? '🟢 مسار تكنولوجي مناسب' : '🟡 راجع تنسيق العام الحالي';
+    return '';
+  }
+
+  let activeCat = 'all';
+  const searchModal = document.getElementById('b39SearchModal');
+  const detailModal = document.getElementById('b39DetailModal');
+  const cmpModal = document.getElementById('b39CmpModal');
+  const inp = document.getElementById('b39SearchInp');
+  const citySel = document.getElementById('b39CitySel');
+  const scoreInp = document.getElementById('b39ScoreInp');
+
+  function populateCities() {
+    if (!citySel || citySel.options.length > 1) return;
+    const cities = [...new Set(getUnis().map(u => (u.cityAr || '').split(/[،·]/)[0].trim()).filter(Boolean))].sort((a,b) => a.localeCompare(b, 'ar'));
+    cities.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c; opt.textContent = c;
+      citySel.appendChild(opt);
+    });
+  }
+
+  function renderHist() {
+    const row = document.getElementById('b39HistRow');
+    if (!row) return;
+    const hist = loadJ(K_HIST, []);
+    if (!hist.length) { row.innerHTML = ''; return; }
+    row.innerHTML = '<span>آخر بحث:</span>' + hist.map(h =>
+      `<button type="button" class="b39-chip" data-hq="${h.replace(/"/g,'&quot;')}">${h}</button>`
+    ).join('');
+    row.querySelectorAll('[data-hq]').forEach(b => b.addEventListener('click', () => {
+      inp.value = b.dataset.hq; renderResults();
+    }));
+  }
+
+  function saveHist(q) {
+    q = q.trim();
+    if (q.length < 2) return;
+    const hist = loadJ(K_HIST, []).filter(x => x !== q);
+    hist.unshift(q);
+    saveJ(K_HIST, hist.slice(0, 5));
+  }
+
+  function renderResults() {
+    const wrap = document.getElementById('b39Results');
+    const cnt = document.getElementById('b39ResultsCount');
+    if (!wrap) return;
+    const q = normAr(inp.value);
+    const city = normAr(citySel.value);
+    const pct = parseFloat(scoreInp.value || '');
+    const favs = new Set(loadJ(K_FAV, []));
+    const unis = getUnis();
+
+    const hits = unis.filter(u => {
+      if (activeCat === 'fav' && !favs.has(u.id)) return false;
+      if (activeCat !== 'all' && activeCat !== 'fav' && u.cat !== activeCat) return false;
+      if (city && !normAr(u.cityAr || '').includes(city)) return false;
+      if (q) {
+        const hay = normAr([u.nameAr, u.nameEn, u.cityAr, u.cityEn, (u.facultiesAr || []).join(' '), (u.facultiesEn || []).join(' ')].join(' '));
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    cnt.textContent = `النتائج: ${hits.length} من ${unis.length} جامعة — اضغط على أي جامعة للتفاصيل الكاملة`;
+    if (!hits.length) {
+      wrap.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:28px;color:#94a3b8;font-size:13px">مفيش جامعة مطابقة لبحثك — جرّب كلمة أقصر أو غيّر الفلتر.</div>`;
+      return;
+    }
+    wrap.innerHTML = hits.slice(0, 80).map(u => {
+      const sh = scoreHint(u, pct);
+      const isFav = favs.has(u.id);
+      return `<div class="b39-card" data-uid="${u.id}">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px">
+          <span class="b39-badge ${CAT_CLS[u.cat] || 'b39-pub'}">${CAT_LABEL[u.cat] || u.cat}</span>
+          <span style="font-size:12px">${isFav ? '⭐' : (u.verified ? '✅' : '')}</span>
+        </div>
+        <div style="font-size:14px;font-weight:900;color:#f8fafc">${u.nameAr}</div>
+        <div style="font-size:11px;color:#94a3b8">📍 ${u.cityAr || 'مصر'} · ${(u.facultiesAr || []).length} كليات بارزة</div>
+        <div style="font-size:11.5px;color:#6ee7b7;font-weight:700">${u.feesShortAr || 'راجع الموقع الرسمي'}</div>
+        ${sh ? `<div style="font-size:10.5px;color:#fde68a;font-weight:700">${sh}</div>` : ''}
+      </div>`;
+    }).join('');
+    wrap.querySelectorAll('.b39-card').forEach(card => {
+      card.addEventListener('click', () => {
+        saveHist(inp.value);
+        openDetail(card.dataset.uid);
+      });
+    });
+  }
+
+  function updateCmpBar() {
+    const cmps = loadJ(K_CMP, []);
+    const bar = document.getElementById('b39CmpBar');
+    const cnt = document.getElementById('b39CmpCnt');
+    if (!bar || !cnt) return;
+    cnt.textContent = cmps.length;
+    bar.classList.toggle('show', cmps.length > 0);
+  }
+
+  function openDetail(uid) {
+    const unis = getUnis();
+    const u = unis.find(x => x.id === uid);
+    if (!u) return;
+    const favs = new Set(loadJ(K_FAV, []));
+    const cmps = loadJ(K_CMP, []);
+    const pct = parseFloat(scoreInp.value || '');
+    const sh = scoreHint(u, pct);
+
+    document.getElementById('b39DetBadges').innerHTML =
+      `<span class="b39-badge ${CAT_CLS[u.cat] || 'b39-pub'}">${CAT_LABEL[u.cat] || u.cat}</span>` +
+      (u.verified ? `<span class="b39-badge b39-pub">✅ معتمدة وموثقة</span>` : '') +
+      (sh ? `<span class="b39-badge b39-pri">${sh}</span>` : '');
+    document.getElementById('b39DetTitle').textContent = u.nameAr;
+    document.getElementById('b39DetSub').textContent = `${u.nameEn || ''} · 📍 ${u.cityAr || 'مصر'}`;
+
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(u.nameAr + ' ' + (u.cityAr || 'مصر'))}`;
+    const waText = encodeURIComponent(`📍 ${u.nameAr} (${CAT_LABEL[u.cat] || ''})\n• المحافظة: ${u.cityAr || '-'}\n• المصاريف: ${u.feesShortAr || '-'}\n• أبرز الكليات: ${(u.facultiesAr || []).join('، ')}\n• الموقع: ${u.url || '-'}\nعبر بوصلة (Built by 3TA): https://bawsala-egypt.vercel.app`);
+    const tgReport = `https://t.me/abdallah_3tallah?text=${encodeURIComponent('تحديث مصاريف/بيانات جامعة: ' + u.nameAr)}`;
+
+    const alts = unis.filter(x => x.id !== u.id && (x.cat === u.cat || (u.cityAr && x.cityAr === u.cityAr)))
+      .sort((a, b) => ((b.cityAr === u.cityAr ? 2 : 0) + (b.cat === u.cat ? 1 : 0)) - ((a.cityAr === u.cityAr ? 2 : 0) + (a.cat === u.cat ? 1 : 0)))
+      .slice(0, 3);
+
+    const body = document.getElementById('b39DetailBody');
+    body.innerHTML = `
+      <div class="b39-box" style="font-size:13px;line-height:1.7;color:#e2e8f0">${u.descAr || ''}</div>
+      <div class="b39-box">
+        <div style="font-size:12px;font-weight:900;color:#6ee7b7;margin-bottom:4px">💰 المصاريف التقديرية</div>
+        <div style="font-size:14px;font-weight:900;color:#f8fafc">${u.feesShortAr || 'راجع الموقع الرسمي'}</div>
+        ${u.feesDetailAr ? `<div style="font-size:12px;color:#cbd5e1;margin-top:4px;line-height:1.6">${u.feesDetailAr}</div>` : ''}
+      </div>
+      <div class="b39-box">
+        <div style="font-size:12px;font-weight:900;color:#7dd3fc;margin-bottom:6px">🎓 أبرز الكليات والتخصصات (${(u.facultiesAr || []).length})</div>
+        <div>${(u.facultiesAr || []).map(f => `<span class="b39-fac">${f}</span>`).join('') || 'راجع الموقع الرسمي'}</div>
+      </div>
+      <div class="b39-actions">
+        <button id="b39ActWish" class="b39-btn b39-btn-primary" type="button">➕ أضف للـ 75 رغبة</button>
+        <button id="b39ActFav" class="b39-btn" type="button">${favs.has(u.id) ? '⭐ في المفضلة' : '☆ حفظ بالمفضلة'}</button>
+        <button id="b39ActCmp" class="b39-btn" type="button">${cmps.includes(u.id) ? '✓ في المقارنة' : '⚖️ أضف للمقارنة'}</button>
+        <button id="b39ActAi" class="b39-btn b39-btn-warn" type="button">🤖 اسأل الـ AI عنها</button>
+        ${u.url ? `<a class="b39-btn" href="${u.url}" target="_blank" rel="noopener">🌐 الموقع الرسمي</a>` : ''}
+        <a class="b39-btn" href="${mapsUrl}" target="_blank" rel="noopener">🗺️ الخريطة</a>
+        <a class="b39-btn b39-btn-wa" href="https://wa.me/?text=${waText}" target="_blank" rel="noopener">📤 شارك واتساب</a>
+        <a class="b39-btn" href="${tgReport}" target="_blank" rel="noopener">🚩 إبلاغ عن مصاريف</a>
+      </div>
+      ${alts.length ? `<div class="b39-box">
+        <div style="font-size:12px;font-weight:900;color:#cbd5e1;margin-bottom:8px">🔁 جامعات بديلة مشابهة أو قريبة</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px">
+          ${alts.map(a => `<div class="b39-card" data-alt-id="${a.id}" style="padding:10px">
+            <div style="font-size:12.5px;font-weight:900">${a.nameAr}</div>
+            <div style="font-size:11px;color:#94a3b8">${CAT_LABEL[a.cat] || ''} · ${a.cityAr || ''}</div>
+          </div>`).join('')}
+        </div>
+      </div>` : ''}
+    `;
+
+    body.querySelector('#b39ActWish')?.addEventListener('click', () => {
+      const wishes = loadJ(K_WISH, []);
+      if (wishes.length >= 75) { toast('وصلت للحد الأقصى (75 رغبة)!'); return; }
+      const entry = `${u.nameAr} — ${(u.facultiesAr && u.facultiesAr[0]) || 'كلية عامة'}`;
+      wishes.push(entry);
+      saveJ(K_WISH, wishes);
+      toast(`تمت الإضافة لقائمة رغباتك (${wishes.length}/75) ✅`);
+    });
+    body.querySelector('#b39ActFav')?.addEventListener('click', (e) => {
+      const s = new Set(loadJ(K_FAV, []));
+      if (s.has(u.id)) { s.delete(u.id); e.currentTarget.textContent = '☆ حفظ بالمفضلة'; toast('اتشالت من المفضلة'); }
+      else { s.add(u.id); e.currentTarget.textContent = '⭐ في المفضلة'; toast('اتحفظت في المفضلة ⭐'); }
+      saveJ(K_FAV, [...s]);
+      renderResults();
+    });
+    body.querySelector('#b39ActCmp')?.addEventListener('click', (e) => {
+      let arr = loadJ(K_CMP, []);
+      if (arr.includes(u.id)) { arr = arr.filter(x => x !== u.id); e.currentTarget.textContent = '⚖️ أضف للمقارنة'; }
+      else { if (arr.length >= 3) arr.shift(); arr.push(u.id); e.currentTarget.textContent = '✓ في المقارنة'; toast('تمت الإضافة للمقارنة ⚖️'); }
+      saveJ(K_CMP, arr);
+      updateCmpBar();
+    });
+    body.querySelector('#b39ActAi')?.addEventListener('click', () => {
+      const prompt = `إيه مميزات وعيوب الدراسة في ${u.nameAr} (${CAT_LABEL[u.cat] || ''} - ${u.cityAr || ''})، ومصاريفها (${u.feesShortAr || ''}) مناسبة لمين؟`;
+      detailModal.classList.remove('open');
+      searchModal.classList.remove('open');
+      const aiInput = document.querySelector('#askInput, #aiInput, textarea[placeholder*="اسأل"]');
+      if (aiInput) { aiInput.value = prompt; aiInput.scrollIntoView({ behavior: 'smooth', block: 'center' }); aiInput.focus(); toast('جهّزتلك السؤال للمساعد 🤖'); }
+      else { navigator.clipboard?.writeText(prompt); toast('نسختلك السؤال — الصقه في المساعد!'); }
+    });
+    body.querySelectorAll('[data-alt-id]').forEach(el => el.addEventListener('click', () => openDetail(el.dataset.altId)));
+    detailModal.classList.add('open');
+  }
+
+  function openCmp() {
+    const unis = getUnis();
+    const arr = loadJ(K_CMP, []).map(id => unis.find(u => u.id === id)).filter(Boolean);
+    const body = document.getElementById('b39CmpBody');
+    if (!arr.length) {
+      body.innerHTML = `<div style="text-align:center;color:#94a3b8;padding:24px">لسه ما اخترتش جامعات للمقارنة — افتح أي جامعة واضغط «أضف للمقارنة».</div>`;
+    } else {
+      body.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+        ${arr.map(u => `<div class="b39-box" style="display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:15px;font-weight:900">${u.nameAr}</div>
+          <span class="b39-badge ${CAT_CLS[u.cat] || 'b39-pub'}">${CAT_LABEL[u.cat] || ''}</span>
+          <div style="font-size:12px;color:#cbd5e1">📍 ${u.cityAr || '-'}</div>
+          <div style="font-size:12px;color:#6ee7b7;font-weight:700">💰 ${u.feesShortAr || '-'}</div>
+          <div style="font-size:11.5px;color:#94a3b8">🎓 ${(u.facultiesAr || []).join('، ')}</div>
+          <button type="button" class="b39-btn" data-rm-cmp="${u.id}">✕ إزالة</button>
+        </div>`).join('')}
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px">
+        <button id="b39ClearCmp" class="b39-btn" type="button">مسح الكل</button>
+      </div>`;
+      body.querySelectorAll('[data-rm-cmp]').forEach(b => b.addEventListener('click', () => {
+        saveJ(K_CMP, loadJ(K_CMP, []).filter(x => x !== b.dataset.rmCmp));
+        updateCmpBar(); openCmp();
+      }));
+      body.querySelector('#b39ClearCmp')?.addEventListener('click', () => {
+        saveJ(K_CMP, []); updateCmpBar(); cmpModal.classList.remove('open');
+      });
+    }
+    cmpModal.classList.add('open');
+  }
+
+  function openSearch() {
+    populateCities();
+    renderHist();
+    renderResults();
+    searchModal.classList.add('open');
+    setTimeout(() => inp.focus(), 60);
+  }
+
+  document.getElementById('b39Fab')?.addEventListener('click', openSearch);
+  document.getElementById('b39SearchClose')?.addEventListener('click', () => searchModal.classList.remove('open'));
+  document.getElementById('b39DetailClose')?.addEventListener('click', () => detailModal.classList.remove('open'));
+  document.getElementById('b39CmpClose')?.addEventListener('click', () => cmpModal.classList.remove('open'));
+  document.getElementById('b39CmpBar')?.addEventListener('click', openCmp);
+
+  [searchModal, detailModal, cmpModal].forEach(m => m.addEventListener('click', (e) => {
+    if (e.target === m) m.classList.remove('open');
+  }));
+  inp.addEventListener('input', renderResults);
+  citySel.addEventListener('change', renderResults);
+  scoreInp.addEventListener('input', renderResults);
+  document.querySelectorAll('[data-b39-cat]').forEach(b => b.addEventListener('click', () => {
+    activeCat = b.dataset.b39Cat;
+    document.querySelectorAll('[data-b39-cat]').forEach(x => x.classList.toggle('active', x === b));
+    renderResults();
+  }));
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
+    if (e.key === 'Escape') {
+      if (detailModal.classList.contains('open')) detailModal.classList.remove('open');
+      else if (cmpModal.classList.contains('open')) cmpModal.classList.remove('open');
+      else searchModal.classList.remove('open');
+    }
+  });
+  // Also let existing #homeSearch open the rich modal when tapped if user presses Enter
+  document.getElementById('homeSearch')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      inp.value = e.target.value;
+      openSearch();
+    }
+  });
+  updateCmpBar();
 })();
 </script>
 
