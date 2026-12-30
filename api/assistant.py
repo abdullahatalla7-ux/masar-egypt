@@ -123,6 +123,33 @@ def _gh_delete_file(repo: str, path: str, message: str) -> tuple[bool, str]:
     return False, res.get("message", f"HTTP {code}")
 
 
+def _sync_build_workflow_zip(new_zip_name: str) -> str:
+    """Auto-updates bawsala-app-v*.zip inside bawsala-app/.github/workflows/build_apk.yml."""
+    wf_path = ".github/workflows/build_apk.yml"
+    code, res = _gh("GET", f"/repos/{OWNER}/bawsala-app/contents/{urllib.parse.quote(wf_path, safe='/')}")
+    if code != 200 or not res.get("content"):
+        return "\n⚠️ تعذر قراءة build_apk.yml للتحديث التلقائي."
+    try:
+        wf_text = base64.b64decode(res["content"]).decode("utf-8")
+        pattern = re.compile(r"bawsala-app-v[0-9]+(?:\.[0-9]+)*\.zip", re.IGNORECASE)
+        if not pattern.search(wf_text):
+            return ""
+        updated = pattern.sub(new_zip_name, wf_text)
+        if updated == wf_text:
+            return f"\nℹ️ build_apk.yml بيشاور بالفعل على {new_zip_name}."
+        ok, _ = _gh_put_file(
+            "bawsala-app",
+            wf_path,
+            updated.encode("utf-8"),
+            f"Auto-bump APK zip to {new_zip_name} via 3TA Assistant",
+        )
+        if ok:
+            return f"\n🤖 اتحدّث build_apk.yml تلقائياً إلى {new_zip_name} — البيلد بدأ!"
+        return "\n⚠️ اترفع الملف بس فشل تحديث build_apk.yml تلقائياً."
+    except Exception as e:
+        return f"\n⚠️ خطأ أثناء تحديث build_apk.yml: {str(e)[:80]}"
+
+
 def _send_links(chat_id: int) -> None:
     _send(
         chat_id,
@@ -460,8 +487,11 @@ class handler(BaseHTTPRequestHandler):
                         _, raw_bytes = _tg_download_file(doc["file_id"])
                         ok, info = _gh_put_file(repo, target_path, raw_bytes, f"Upload {target_path} via 3TA Assistant")
                         if ok:
+                            auto_msg = ""
+                            if repo == "bawsala-app" and folder_key == "root" and re.match(r"^bawsala-app-v[0-9]+(?:\.[0-9]+)*\.zip$", fname, re.IGNORECASE):
+                                auto_msg = _sync_build_workflow_zip(fname)
                             extra = "\n\nاستنى دقيقتين واضغط «حالة آخر بيلد» لمتابعة النتيجة!" if repo == "bawsala-app" else ""
-                            _send(chat_id, f"✅ اترفع بنجاح!\n• {repo}/{target_path}\n{info}{extra}")
+                            _send(chat_id, f"✅ اترفع بنجاح!\n• {repo}/{target_path}\n{info}{auto_msg}{extra}")
                         else:
                             _send(chat_id, f"❌ فشل الرفع: {info}")
                     except Exception as e:
