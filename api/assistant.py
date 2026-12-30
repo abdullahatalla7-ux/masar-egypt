@@ -462,25 +462,93 @@ class handler(BaseHTTPRequestHandler):
                         {
                             "chat_id": chat_id,
                             "message_id": cq["message"]["message_id"],
-                            "text": f"المشروع: {repo}\nالملف: {fname}\nاختار مكان الرفع:",
+                            "text": f"📦 المشروع: {repo}\n📄 الملف: {fname}\nاختار مكان الرفع:",
                             "reply_markup": {
                                 "inline_keyboard": [
-                                    [{"text": "📁 الصفحة الرئيسية (root)", "callback_data": f"do:{repo}:root"}],
-                                    [{"text": "⚙️ .github/workflows/", "callback_data": f"do:{repo}:wf"}],
-                                    [{"text": "🔌 api/", "callback_data": f"do:{repo}:api"}],
+                                    [{"text": "📁 الصفحة الرئيسية (root)", "callback_data": f"fd:{repo}:root"}],
+                                    [{"text": "⚙️ .github/workflows/", "callback_data": f"fd:{repo}:wf"}],
+                                    [{"text": "🔌 api/", "callback_data": f"fd:{repo}:api"}],
                                     [{"text": "❌ إلغاء", "callback_data": "act:cancel"}],
                                 ]
                             },
                         },
                     )
-            elif data.startswith("do:"):
+            elif data.startswith("fd:"):
                 _, repo, folder_key = data.split(":", 2)
                 reply_to = cq["message"].get("reply_to_message")
                 if not reply_to or "document" not in reply_to:
                     _send(chat_id, "لم أجد الملف الأصلي، ابعته تاني!")
                 else:
-                    doc = reply_to["document"]
                     fname = _resolve_filename(reply_to, "file.bin")
+                    prefix = FOLDERS.get(folder_key, "")
+                    low = fname.lower()
+                    name_btns = []
+                    if folder_key == "root" and low.endswith(".html") and low != "index.html":
+                        name_btns.append([{"text": "🌟 رفع باسم index.html", "callback_data": f"nm:{repo}:{folder_key}:idx"}])
+                    if folder_key == "api" and low.endswith(".py"):
+                        if repo == "masar-egypt" and low != "assistant.py":
+                            name_btns.append([{"text": "🤖 رفع باسم assistant.py", "callback_data": f"nm:{repo}:{folder_key}:asst"}])
+                        if repo == "batu-exams" and low != "ai.py":
+                            name_btns.append([{"text": "🧠 رفع باسم ai.py", "callback_data": f"nm:{repo}:{folder_key}:ai"}])
+                    name_btns.append([{"text": f"📄 نفس الاسم ({fname})", "callback_data": f"nm:{repo}:{folder_key}:orig"}])
+                    name_btns.append([{"text": "❌ إلغاء", "callback_data": "act:cancel"}])
+                    _tg(
+                        "editMessageText",
+                        {
+                            "chat_id": chat_id,
+                            "message_id": cq["message"]["message_id"],
+                            "text": (
+                                f"📦 المشروع: {repo}\n"
+                                f"📁 المجلد: {prefix or '(root)'}\n"
+                                f"اختار اسم الملف اللي هيترفع بيه:\n\n"
+                                f"(ولاسم مخصص تاني، ابعت الملف واكتب الاسم في الوصف تحتيه)"
+                            ),
+                            "reply_markup": {"inline_keyboard": name_btns},
+                        },
+                    )
+            elif data.startswith("nm:"):
+                _, repo, folder_key, mode = data.split(":", 3)
+                reply_to = cq["message"].get("reply_to_message")
+                if not reply_to or "document" not in reply_to:
+                    _send(chat_id, "لم أجد الملف الأصلي، ابعته تاني!")
+                else:
+                    orig_fname = _resolve_filename(reply_to, "file.bin")
+                    mode_map = {"idx": "index.html", "asst": "assistant.py", "ai": "ai.py"}
+                    final_fname = mode_map.get(mode, orig_fname)
+                    prefix = FOLDERS.get(folder_key, "")
+                    target_path = f"{prefix}{final_fname}"
+                    _tg(
+                        "editMessageText",
+                        {
+                            "chat_id": chat_id,
+                            "message_id": cq["message"]["message_id"],
+                            "text": (
+                                f"⚠️ تأكيد الرفع النهائي؟\n\n"
+                                f"• المشروع: {repo}\n"
+                                f"• المسار الكامل: {target_path}\n\n"
+                                f"اضغط تأكيد عشان يترفع فوراً فوق الملف القديم لو موجود."
+                            ),
+                            "reply_markup": {
+                                "inline_keyboard": [
+                                    [{"text": "✅ تأكيد الرفع الآن", "callback_data": f"cf:{repo}:{folder_key}:{mode}"}],
+                                    [{"text": "❌ إلغاء", "callback_data": "act:cancel"}],
+                                ]
+                            },
+                        },
+                    )
+            elif data.startswith("cf:") or data.startswith("do:"):
+                parts = data.split(":")
+                repo = parts[1]
+                folder_key = parts[2]
+                mode = parts[3] if len(parts) > 3 else "orig"
+                reply_to = cq["message"].get("reply_to_message")
+                if not reply_to or "document" not in reply_to:
+                    _send(chat_id, "لم أجد الملف الأصلي، ابعته تاني!")
+                else:
+                    doc = reply_to["document"]
+                    orig_fname = _resolve_filename(reply_to, "file.bin")
+                    mode_map = {"idx": "index.html", "asst": "assistant.py", "ai": "ai.py"}
+                    fname = mode_map.get(mode, orig_fname)
                     prefix = FOLDERS.get(folder_key, "")
                     target_path = f"{prefix}{fname}"
                     try:
