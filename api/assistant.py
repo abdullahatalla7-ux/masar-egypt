@@ -111,6 +111,133 @@ def _gh_put_file(repo: str, path: str, content_bytes: bytes, message: str) -> tu
     return False, res.get("message", f"HTTP {code}")
 
 
+def _gh_delete_file(repo: str, path: str, message: str) -> tuple[bool, str]:
+    enc_path = urllib.parse.quote(path.lstrip("/"), safe="/")
+    status, existing = _gh("GET", f"/repos/{OWNER}/{repo}/contents/{enc_path}")
+    if status != 200 or not existing.get("sha"):
+        return False, f"الملف مش موجود أو تعذر قراءته (HTTP {status})"
+    payload = {"message": message, "sha": existing["sha"], "branch": "main"}
+    code, res = _gh("DELETE", f"/repos/{OWNER}/{repo}/contents/{enc_path}", payload)
+    if code in (200, 204):
+        return True, f"تم حذف {repo}/{path.lstrip('/')} بنجاح."
+    return False, res.get("message", f"HTTP {code}")
+
+
+def _send_links(chat_id: int) -> None:
+    _send(
+        chat_id,
+        "🔗 روابط مشاريع 3TA السريعة:",
+        [
+            [{"text": "🧭 موقع بوصلة", "url": "https://bawsala-egypt.vercel.app"}, {"text": "📚 موقع سَنَد", "url": "https://batu-exams.vercel.app"}],
+            [{"text": "⚙️ بيلد APK (Actions)", "url": f"https://github.com/{OWNER}/bawsala-app/actions"}],
+            [{"text": "📦 bawsala-app", "url": f"https://github.com/{OWNER}/bawsala-app"}, {"text": "🌐 masar-egypt", "url": f"https://github.com/{OWNER}/masar-egypt"}],
+            [{"text": "🧪 batu-exams", "url": f"https://github.com/{OWNER}/batu-exams"}, {"text": "🤖 batu-helper-bot", "url": f"https://github.com/{OWNER}/batu-helper-bot"}],
+        ],
+    )
+
+
+def _notice_manager(chat_id: int) -> None:
+    code, res = _gh("GET", f"/repos/{OWNER}/bawsala-app/contents/notice.json")
+    current_txt = "لا يوجد تنبيه نشط حالياً."
+    if code == 200 and res.get("content"):
+        try:
+            raw = base64.b64decode(res["content"]).decode("utf-8")
+            obj = json.loads(raw)
+            t = (obj.get("textAr") or "").strip()
+            upd = obj.get("updatedAt") or ""
+            if t and obj.get("enabled", True) is not False:
+                current_txt = f"التنبيه النشط حالياً:\n«{t}»\nآخر تحديث: {upd}"
+        except Exception:
+            pass
+    _send(
+        chat_id,
+        f"📢 إدارة تنبيه بوصلة (notice.json)\n\n{current_txt}\n\nلنشر تنبيه جديد ابعت:\n/notice نص التنبيه هنا",
+        [
+            [{"text": "🧹 مسح التنبيه النشط", "callback_data": "act:notice_clear"}],
+            [{"text": "↩️ القائمة الرئيسية", "callback_data": "act:menu"}],
+        ],
+    )
+
+
+def _clear_notice(chat_id: int) -> None:
+    notice = {
+        "enabled": False,
+        "textAr": "",
+        "textEn": "",
+        "updatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+    }
+    ok, info = _gh_put_file(
+        "bawsala-app",
+        "notice.json",
+        json.dumps(notice, ensure_ascii=False, indent=2).encode("utf-8"),
+        "Clear notice.json via 3TA Assistant",
+    )
+    if ok:
+        _send(chat_id, "🧹 تم إخفاء ومسح التنبيه من بوصلة بنجاح!")
+    else:
+        _send(chat_id, f"❌ فشل مسح التنبيه: {info}")
+
+
+def _bawsala_data_stats(chat_id: int) -> None:
+    code, res = _gh("GET", f"/repos/{OWNER}/bawsala-app/contents/bawsala_data.json")
+    if code != 200:
+        _send(chat_id, f"تعذر قراءة bawsala_data.json (HTTP {code})")
+        return
+    try:
+        if res.get("content"):
+            raw = base64.b64decode(res["content"]).decode("utf-8")
+        elif res.get("download_url"):
+            with urllib.request.urlopen(res["download_url"], timeout=15) as r:
+                raw = r.read().decode("utf-8")
+        else:
+            raise RuntimeError("No content")
+        d = json.loads(raw)
+        unis = d.get("universities") or []
+        cats = {}
+        for u in unis:
+            c = u.get("cat", "other")
+            cats[c] = cats.get(c, 0) + 1
+        _send(
+            chat_id,
+            f"📊 إحصائيات بيانات بوصلة:\n"
+            f"• الإصدار: v{d.get('version', '?')}\n"
+            f"• آخر تحديث: {d.get('updated_at', '-')}\n"
+            f"• إجمالي الجامعات: {len(unis)}\n"
+            f"  - حكومية: {cats.get('public', 0)}\n"
+            f"  - أهلية: {cats.get('national', 0)}\n"
+            f"  - خاصة: {cats.get('private', 0)}\n"
+            f"  - تكنولوجية: {cats.get('tech', 0)}",
+        )
+    except Exception as e:
+        _send(chat_id, f"❌ خطأ في تحليل البيانات: {str(e)[:140]}")
+
+
+def _rerun_last_build(chat_id: int) -> None:
+    code, data = _gh("GET", f"/repos/{OWNER}/bawsala-app/actions/runs?per_page=1")
+    if code != 200 or not data.get("workflow_runs"):
+        _send(chat_id, f"تعذر جلب آخر بيلد (HTTP {code})")
+        return
+    run = data["workflow_runs"][0]
+    rid = run["id"]
+    rc, rres = _gh("POST", f"/repos/{OWNER}/bawsala-app/actions/runs/{rid}/rerun")
+    if rc in (200, 201, 204):
+        _send(chat_id, f"🔄 تمت إعادة تشغيل آخر بيلد بنجاح!\n{run.get('html_url', '')}")
+    else:
+        _send(chat_id, f"❌ تعذر إعادة التشغيل (HTTP {rc}): {rres.get('message', '')}")
+
+
+def _post_menu(chat_id: int) -> None:
+    _send(
+        chat_id,
+        "✍️ اختار المشروع عشان أكتبلك بوست تسويق جاهز بالعامية المصرية:",
+        [
+            [{"text": "🧭 بوست لبوصلة (تطبيق + موقع)", "callback_data": "act:post_bawsala"}],
+            [{"text": "📚 بوست لسَنَد (الامتحانات)", "callback_data": "act:post_sanad"}],
+            [{"text": "↩️ القائمة الرئيسية", "callback_data": "act:menu"}],
+        ],
+    )
+
+
 def _send(chat_id: int, text: str, buttons: list | None = None) -> None:
     payload = {"chat_id": chat_id, "text": text, "disable_web_page_preview": True}
     if buttons:
@@ -126,9 +253,11 @@ def _main_menu(chat_id: int) -> None:
         "• ابعت /notice نص التنبيه لنشر تنبيه في بوصلة فوراً.\n"
         "• أو كلمني عادي في أي فكرة أو منشور:",
         [
-            [{"text": "🔎 حالة آخر بيلد (بوصلة)", "callback_data": "act:build"}],
-            [{"text": "📦 حالة الـ 4 مشاريع", "callback_data": "act:status"}],
-            [{"text": "📰 فحص المواقع الرسمية", "callback_data": "act:news"}],
+            [{"text": "🔎 حالة آخر بيلد", "callback_data": "act:build"}, {"text": "🔄 إعادة تشغيل بيلد", "callback_data": "act:rerun_build"}],
+            [{"text": "📦 حالة الـ 4 مشاريع", "callback_data": "act:status"}, {"text": "🔗 روابط سريعة", "callback_data": "act:links"}],
+            [{"text": "📢 إدارة التنبيه", "callback_data": "act:notice_mgr"}, {"text": "📊 بيانات بوصلة", "callback_data": "act:data_stats"}],
+            [{"text": "📰 المواقع الرسمية", "callback_data": "act:news"}, {"text": "✍️ بوست تسويق", "callback_data": "act:post_menu"}],
+            [{"text": "🗑️ حذف ملف من ريبو", "callback_data": "act:del_help"}],
         ],
     )
 
@@ -274,6 +403,26 @@ class handler(BaseHTTPRequestHandler):
                 _check_status(chat_id)
             elif data == "act:news":
                 _check_official_portals(chat_id)
+            elif data == "act:menu":
+                _main_menu(chat_id)
+            elif data == "act:links":
+                _send_links(chat_id)
+            elif data == "act:notice_mgr":
+                _notice_manager(chat_id)
+            elif data == "act:notice_clear":
+                _clear_notice(chat_id)
+            elif data == "act:data_stats":
+                _bawsala_data_stats(chat_id)
+            elif data == "act:rerun_build":
+                _rerun_last_build(chat_id)
+            elif data == "act:post_menu":
+                _post_menu(chat_id)
+            elif data == "act:post_bawsala":
+                _send(chat_id, _ask_gemini("اكتب بوست تسويق قصير وجذاب بالعامية المصرية لتطبيق وموقع بوصلة (135 جامعة، محاكي 75 رغبة، ماتش الجامعات بالسحب، حاسبة معادلة، مقارنة، مساعد AI، توقيع Built by 3TA، الرابط: https://bawsala-egypt.vercel.app). بدون مقدمات."))
+            elif data == "act:post_sanad":
+                _send(chat_id, _ask_gemini("اكتب بوست تسويق قصير وجذاب بالعامية المصرية لمنصة سَنَد (جدول فاينال، كويز تفاعلي AI، فلاش كاردز 3D، حاسبة GPA، أصوات تركيز، ورقة بصمجة PDF، توقيع Built by 3TA، الرابط: https://batu-exams.vercel.app). بدون مقدمات."))
+            elif data == "act:del_help":
+                _send(chat_id, "🗑️ لحذف أي ملف مكرر أو قديم من ريبو ابعت الأمر ده:\n/del اسم_الريبو مسار_الملف\n\nمثال:\n/del masar-egypt api/Assistant (1).py")
             elif data.startswith("repo:"):
                 repo = data.split(":", 1)[1]
                 reply_to = cq["message"].get("reply_to_message")
@@ -364,6 +513,13 @@ class handler(BaseHTTPRequestHandler):
             _main_menu(chat_id)
         elif text.startswith("/notice "):
             _publish_notice(chat_id, text[len("/notice "):])
+        elif text.startswith("/del "):
+            parts = text[len("/del "):].strip().split(" ", 1)
+            if len(parts) != 2 or parts[0] not in REPOS:
+                _send(chat_id, "الصيغة الصح:\n/del masar-egypt api/Assistant (1).py")
+            else:
+                ok, info = _gh_delete_file(parts[0], parts[1].strip(), f"Delete {parts[1].strip()} via 3TA Assistant")
+                _send(chat_id, f"✅ {info}" if ok else f"❌ {info}")
         elif text in ("/status", "الحالة"):
             _check_status(chat_id)
         elif text in ("/build", "البيلد"):
