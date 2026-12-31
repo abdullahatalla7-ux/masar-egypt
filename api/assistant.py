@@ -375,21 +375,30 @@ def _ask_gemini(prompt: str) -> str:
     key = _env("GEMINI_API_KEY")
     if not key:
         return "GEMINI_API_KEY مش متضاف على Vercel."
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={key}"
     system_prompt = (
         "أنت المساعد الشخصي 3TA Assistant للمطور عبدالله عطالله (توقيعه 3TA). "
-        "رد بالمصري المختصر المفيد، وساعده في صياغة تنبيهات ومنشورات تسويق لتطبيق بوصلة."
+        "رد بالمصري المختصر المفيد، وساعده في صياغة تنبيهات ومنشورات تسويق لتطبيق بوصلة ومنصة سَنَد."
     )
     body = {
         "contents": [{"parts": [{"text": f"{system_prompt}\n\nسؤال عبدالله: {prompt}"}]}],
     }
-    req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers={"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=18) as r:
-            res = json.loads(r.read().decode("utf-8"))
-            return res["candidates"][0]["content"]["parts"][0]["text"][:3500]
-    except Exception as e:
-        return f"تعذر الرد حالياً: {str(e)[:120]}"
+    preferred = _env("GEMINI_MODEL")
+    models = [m for m in [preferred, "gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"] if m]
+    seen = set()
+    last_err = ""
+    for model in models:
+        if model in seen:
+            continue
+        seen.add(model)
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+        req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=18) as r:
+                res = json.loads(r.read().decode("utf-8"))
+                return res["candidates"][0]["content"]["parts"][0]["text"][:3500]
+        except Exception as e:
+            last_err = str(e)[:120]
+    return f"تعذر الرد حالياً: {last_err}"
 
 
 class handler(BaseHTTPRequestHandler):
