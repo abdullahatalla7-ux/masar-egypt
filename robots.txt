@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://bawsala-egypt.vercel.app/sitemap.xml
