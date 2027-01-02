@@ -820,8 +820,39 @@
   }
   @media (max-width: 820px) {
     .b3ta-shell { grid-template-columns: 1fr; }
-    .b3ta-nav { display: flex; overflow-x: auto; gap: 8px; padding-bottom: 6px; }
-    .b3ta-tab { white-space: nowrap; flex: 0 0 auto; }
+    .b3ta-nav { display: flex; flex-direction: column; gap: 8px; overflow: visible; padding-bottom: 0; }
+    .b3ta-tab {
+      width: 100%;
+      white-space: normal;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-radius: 14px !important;
+    }
+    .b3ta-tab::after {
+      content: '▾';
+      font-size: 14px;
+      opacity: .7;
+      flex-shrink: 0;
+      transition: transform .18s ease;
+    }
+    .b3ta-tab.active::after {
+      transform: rotate(180deg);
+      opacity: 1;
+    }
+    .b3ta-stage {
+      border-radius: 16px;
+      padding: 16px;
+      margin: -2px 0 6px 0;
+      border-top-width: 2px;
+      animation: b3taAccIn .18s ease;
+    }
+    .b3ta-stage.is-collapsed { display: none; }
+  }
+  @keyframes b3taAccIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
   }
   .b3ta-nav {
     display: flex;
@@ -1294,7 +1325,7 @@
         </div>
         <div class="brand-text">
           <h1 id="brandName">رغبتك</h1>
-          <div class="brand-status"><span class="dot"></span><span id="syncStatus">v4.0 • محدّث 2026</span></div>
+          <div class="brand-status"><span class="dot"></span><span id="syncStatus">v5.5 • محدّث 2027</span></div>
         </div>
       </div>
       <div class="top-actions">
@@ -2062,7 +2093,7 @@
   </div>
 </section>
 <div class="b3ta-footer">
-  للآيفون: افتح الموقع في <strong>Safari ← مشاركة ← إضافة للشاشة الرئيسية</strong> • الإصدار 4.0 • <strong>Built by 3TA</strong>
+  للآيفون: افتح الموقع في <strong>Safari ← مشاركة ← إضافة للشاشة الرئيسية</strong> • الإصدار 5.5 • <strong>Built by 3TA</strong>
 </div>
 
 <script>
@@ -2536,17 +2567,56 @@
   function renderTips(){
     stage.innerHTML = `<h3>تجارب الطلاب وأنظمة التقسيط</h3>
       <div class="b3ta-card"><strong>نظام التقسيط:</strong> أغلب الجامعات الخاصة والأهلية بتتيح الدفع على قسطين (ترم أول وترم تاني) وبعضها يقدّم منح تفوق أو خصم للأخوة — راجع شؤون الطلاب قبل السداد.</div>
-      <div class="b3ta-card"><strong>أبلغ عن مصروفات اتغيرت:</strong> لقيت مصروفات جامعة اتغيرت للسنة الجديدة؟ ابعتلنا التفاصيل من تطبيق <strong>مسار v3.8</strong> (تبويب الدعم المباشر جوه التطبيق من غير تليجرام) وهنراجعها ونحدّث الكل فوراً.</div>`;
+      <div class="b3ta-card"><strong>أبلغ عن مصروفات اتغيرت:</strong> لقيت مصروفات جامعة اتغيرت للسنة الجديدة؟ ابعتلنا التفاصيل من موقع <strong>رغبتك</strong> أو صفحتنا الرسمية (<code>@raghbatak.app</code>) وهنراجعها ونحدّث الكل فوراً.</div>`;
   }
 
   const map = { quiz:renderQuiz, explainer:renderExplainer, wishes:renderWishes, cost:renderCost, equiv:renderEquiv, checklist:renderChecklist, countdown:renderCountdown, transfer:renderTransfer, low:renderLow, tips:renderTips };
-  nav.querySelectorAll('.b3ta-tab').forEach(btn=>{
+  const shell = stage.parentElement;
+  const isMobileAcc = () => window.matchMedia('(max-width: 820px)').matches;
+  function placeStage(btn) {
+    if (isMobileAcc() && btn) {
+      btn.insertAdjacentElement('afterend', stage);
+    } else if (stage.parentElement !== shell) {
+      shell.appendChild(stage);
+    }
+  }
+  let openKey = 'quiz';
+  const tabs = Array.from(nav.querySelectorAll('.b3ta-tab'));
+  tabs.forEach(btn=>{
     btn.onclick = ()=>{
-      nav.querySelectorAll('.b3ta-tab').forEach(b=>b.classList.remove('active'));
+      const key = btn.dataset.t;
+      if (isMobileAcc() && openKey === key && !stage.classList.contains('is-collapsed')) {
+        stage.classList.add('is-collapsed');
+        btn.classList.remove('active');
+        openKey = null;
+        return;
+      }
+      tabs.forEach(b=>b.classList.remove('active'));
       btn.classList.add('active');
-      map[btn.dataset.t]();
+      openKey = key;
+      stage.classList.remove('is-collapsed');
+      placeStage(btn);
+      map[key]();
+      if (isMobileAcc()) {
+        setTimeout(()=>{ btn.scrollIntoView({ behavior:'smooth', block:'start' }); }, 40);
+      }
     };
   });
+  window.addEventListener('resize', ()=>{
+    const activeBtn = nav.querySelector('.b3ta-tab.active') || tabs[0];
+    if (!isMobileAcc()) {
+      stage.classList.remove('is-collapsed');
+      placeStage(null);
+      if (!openKey) {
+        tabs[0].classList.add('active');
+        openKey = tabs[0].dataset.t;
+        map[openKey]();
+      }
+    } else if (openKey && activeBtn) {
+      placeStage(activeBtn);
+    }
+  });
+  placeStage(tabs[0]);
   renderQuiz();
 })();
 </script>
