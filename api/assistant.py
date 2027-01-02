@@ -165,38 +165,66 @@ def _send_links(chat_id: int) -> None:
     )
 
 
-def _health_check_all(chat_id: int) -> None:
+def _health_check_all(chat_id: int, edit_mid: int | None = None) -> None:
     targets = [
-        ("موقع رغبتك", "https://bawsala-egypt.vercel.app"),
-        ("سياسة خصوصية رغبتك", "https://bawsala-egypt.vercel.app/privacy.html"),
-        ("موقع سَنَد", "https://batu-exams.vercel.app"),
-        ("بوابة التنسيق الرسمية", "https://tansik.digital.gov.eg"),
+        ("موقع رغبتك", "https://bawsala-egypt.vercel.app", 8),
+        ("سياسة الخصوصية", "https://bawsala-egypt.vercel.app/privacy.html", 8),
+        ("موقع سَنَد", "https://batu-exams.vercel.app", 8),
+        ("بوابة التنسيق", "https://tansik.digital.gov.eg", 10),
     ]
     lines = ["🩺 فحص صحة كل المواقع الآن:"]
-    for label, url in targets:
+    for label, url, tout in targets:
         t0 = time.time()
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req, timeout=8) as r:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Linux; Android 13)"})
+            with urllib.request.urlopen(req, timeout=tout) as r:
                 ms = int((time.time() - t0) * 1000)
-                icon = "✅" if r.status < 400 else "⚠️"
-                lines.append(f"{icon} {label}: HTTP {r.status} ({ms} ms)")
+                if r.status < 400:
+                    lines.append(f"✅ {label} — شغال ({ms}ms)")
+                else:
+                    lines.append(f"⚠️ {label} — رد غير متوقع ({r.status})")
+        except urllib.error.HTTPError as e:
+            lines.append(f"⚠️ {label} — خطأ خادم ({e.code})")
         except Exception as e:
-            lines.append(f"❌ {label}: {str(e)[:55]}")
+            msg_low = str(e).lower()
+            if "timed out" in msg_low or "timeout" in msg_low:
+                lines.append(f"⏳ {label} — بطيئة أو مش بترد دلوقتي")
+            elif "ssl" in msg_low or "certificate" in msg_low:
+                lines.append(f"⚠️ {label} — مشكلة شهادة أمان SSL")
+            else:
+                lines.append(f"❌ {label} — تعذّر الاتصال حالياً")
     code, data = _gh("GET", f"/repos/{OWNER}/bawsala-app/actions/runs?per_page=1")
     if code == 200 and data.get("workflow_runs"):
         run = data["workflow_runs"][0]
-        st = run.get("conclusion") or run.get("status")
-        icon = "✅" if st == "success" else ("⏳" if run.get("status") != "completed" else "❌")
-        lines.append(f"\n{icon} آخر بيلد APK: {st}")
-    _send(
-        chat_id,
-        "\n".join(lines),
-        [
-            [{"text": "🔄 إعادة الفحص", "callback_data": "act:health"}],
-            [{"text": "↩️ القائمة الرئيسية", "callback_data": "act:menu"}],
-        ],
-    )
+        raw_st = run.get("conclusion") or run.get("status") or ""
+        ar_map = {
+            "success": ("✅", "ناجح"),
+            "failure": ("❌", "فشل"),
+            "cancelled": ("⚠️", "ملغي"),
+            "in_progress": ("⏳", "شغال دلوقتي"),
+            "queued": ("⏳", "في الانتظار"),
+        }
+        icon, ar_st = ar_map.get(raw_st, ("ℹ️", raw_st))
+        lines.append(f"\n{icon} آخر بيلد APK: {ar_st}")
+    lines.append(f"🕒 آخر فحص: {datetime.now(timezone.utc).strftime('%H:%M')} UTC")
+    text_out = "\n".join(lines)
+    kb = [
+        [{"text": "🔄 إعادة الفحص", "callback_data": "act:health_refresh"}],
+        [{"text": "↩️ القائمة الرئيسية", "callback_data": "act:menu"}],
+    ]
+    if edit_mid:
+        _tg(
+            "editMessageText",
+            {
+                "chat_id": chat_id,
+                "message_id": edit_mid,
+                "text": text_out,
+                "disable_web_page_preview": True,
+                "reply_markup": {"inline_keyboard": kb},
+            },
+        )
+    else:
+        _send(chat_id, text_out, kb)
 
 
 def _notice_manager(chat_id: int) -> None:
@@ -296,7 +324,7 @@ def _post_menu(chat_id: int) -> None:
         [
             [{"text": "🧭 موقع رغبتك (بوست الخميس)", "callback_data": "act:post_bawsala"}],
             [{"text": "🚀 إعلان إطلاق APK رغبتك", "callback_data": "act:post_apk"}],
-            [{"text": "📚 بوست منصة سَنَد (v6.0)", "callback_data": "act:post_sanad"}],
+            [{"text": "📚 بوست منصة سَنَد", "callback_data": "act:post_sanad"}],
             [{"text": "↩️ القائمة الرئيسية", "callback_data": "act:menu"}],
         ],
     )
@@ -414,8 +442,9 @@ def _ask_gemini(prompt: str) -> str:
     if not key:
         return "GEMINI_API_KEY مش متضاف على Vercel."
     system_prompt = (
-        "أنت المساعد الشخصي 3TA Assistant. رد بالمصري المختصر المفيد. "
-        "في أي محتوى عام أو بوست تسويق: استخدم التوقيع Built by 3TA فقط ولا تذكر أي اسم شخصي أو إيميل أو رقم. "
+        "أنت المساعد الشخصي 3TA Assistant. رد بالعامية المصرية المحترمة، البسيطة، والواقعية. "
+        "ممنوع تماماً: الألفاظ السوقية أو المستفزة (زي 'يا صايع' أو 'اضغط على نفسك')، والمبالغات أو الوعود الكدابة (زي 'هتقفل وأنت حاطط رجل على رجل')، وذكر أرقام إصدارات داخلية (زي v6.0) في بوستات الطلاب. "
+        "في أي بوست عام: استخدم التوقيع Built by 3TA فقط ولا تذكر أي اسم شخصي أو إيميل أو رقم. "
         "وبخصوص مشروع رغبتك (@raghbatak.app): استخدم دايماً كلمة «موقع رغبتك» وليس «تطبيق» طالما لسه ما اتنشرش رسمي على المتاجر."
     )
     body = {
@@ -485,6 +514,8 @@ class handler(BaseHTTPRequestHandler):
                 _send(chat_id, "تم الإلغاء.")
             elif data == "act:health":
                 _health_check_all(chat_id)
+            elif data == "act:health_refresh":
+                _health_check_all(chat_id, edit_mid=cq["message"]["message_id"])
             elif data == "act:build":
                 _check_build(chat_id)
             elif data == "act:status":
@@ -511,7 +542,7 @@ class handler(BaseHTTPRequestHandler):
                     _ask_gemini(
                         "اكتب بوست الخميس بالعامية المصرية لموقع رغبتك (مش تطبيق — الموقع شغال الآن!). "
                         "وضّح بصراحة إننا منزلين الموقع بدري قبل موسم التنسيق عشان طالب 3 ثانوي يدخل يجرّبه ويعرف أوراقه ومصاريف الكليات ومحاكي الـ 75 رغبة وPDF مجاني بهدوء قبل ما التقديم يبدأ. "
-                        "رجّع قسمين فقط جاهزين للنسخ: (1) البوست (2) التعليق المثبّت بالرابط https://bawsala-egypt.vercel.app. "
+                        "خلّي البوست منظّم في سطور قصيرة ومحترمة. رجّع قسمين فقط جاهزين للنسخ: (1) البوست (2) التعليق المثبّت وحط الرابط في سطر لوحده: https://bawsala-egypt.vercel.app "
                         "توقيع: Built by 3TA — @raghbatak.app. بدون مقدمات."
                     ),
                 )
@@ -528,9 +559,11 @@ class handler(BaseHTTPRequestHandler):
                 _send(
                     chat_id,
                     _ask_gemini(
-                        "اكتب بوست تسويق قصير وجذاب بالعامية المصرية لمنصة سَنَد v6.0 لطلاب BATU "
-                        "(مذاكرة ومراجعات، جدول فاينال، كويز AI، فلاش كاردز 3D، حاسبة GPA، تايمر + سجل ساعات مذاكرة، ملاحظات سريعة بالإملاء الصوتي المصري وملخص AI، توقيع Built by 3TA، الرابط: https://batu-exams.vercel.app). "
-                        "رجّع قسمين فقط: (1) البوست (2) التعليق المثبّت بالرابط. بدون مقدمات."
+                        "اكتب بوست قصير، محترم، وعملي بالعامية المصرية لطلاب جامعة برج العرب التكنولوجية (BATU) عن منصة «سَنَد». "
+                        "المزايا الحقيقية بالضبط (من غير مبالغة أو اختراع): جدول الفاينال، كويزات تفاعلية بـ AI، فلاش كاردز 3D للمراجعة، حاسبة GPA، تايمر بومودورو مع سجل ساعات مذاكرتك، وملاحظات سريعة تقدر تسجلها بالصوت وتضغط زرار يلخصها أو يشرحها بـ AI. "
+                        "ممنوع: أرقام إصدارات زي v6.0، أو ألفاظ زي 'صايع'، أو وعود زي 'هتقفل بسهولة'. "
+                        "خلّي البوست منظّم في سطور قصيرة ومريحة للعين، وفي الآخر التوقيع Built by 3TA. "
+                        "رجّع قسمين فقط جاهزين للنسخ: (1) البوست (2) التعليق المثبّت وحط الرابط في سطر لوحده: https://batu-exams.vercel.app. بدون مقدمات."
                     ),
                 )
             elif data == "act:del_help":
