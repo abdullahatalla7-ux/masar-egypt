@@ -1,0 +1,38 @@
+{
+  "id": "/",
+  "name": "رغبتك | دليل تنسيق الجامعات المصرية",
+  "short_name": "رغبتك",
+  "description": "دليل شامل للجامعات المصرية المعتمدة (حكومية، أهلية، خاصة، تكنولوجية) مع التوزيع الجغرافي، المصاريف، أوراق التقديم، ومحاكي الـ 75 رغبة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4F2EC",
+  "theme_color": "#F4F2EC",
+  "categories": [
+    "education",
+    "reference"
+  ],
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
