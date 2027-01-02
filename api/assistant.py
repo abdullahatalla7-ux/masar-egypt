@@ -1,6 +1,8 @@
 import base64
 import json
 import os
+import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -10,8 +12,8 @@ from http.server import BaseHTTPRequestHandler
 ADMIN_ID = int(os.environ.get("ASSISTANT_ADMIN_ID", "6432107635"))
 OWNER = "abdullahatalla7-ux"
 REPOS = {
-    "bawsala-app": "بوصلة — تطبيق",
-    "masar-egypt": "بوصلة — موقع",
+    "bawsala-app": "رغبتك — تطبيق",
+    "masar-egypt": "رغبتك — موقع",
     "batu-exams": "سَنَد (امتحانات)",
     "batu-helper-bot": "بوت LMS",
 }
@@ -21,8 +23,6 @@ FOLDERS = {
     "api": "api/",
 }
 
-
-import re
 
 def _clean_filename(fname: str) -> str:
     stem, ext = os.path.splitext(fname.strip())
@@ -38,6 +38,7 @@ def _resolve_filename(msg_obj: dict, default: str = "file.bin") -> str:
         if cand:
             return _clean_filename(cand)
     return _clean_filename(doc.get("file_name", default))
+
 
 def _env(name: str) -> str:
     return os.environ.get(name, "").strip()
@@ -155,10 +156,45 @@ def _send_links(chat_id: int) -> None:
         chat_id,
         "🔗 روابط مشاريع 3TA السريعة:",
         [
-            [{"text": "🧭 موقع بوصلة", "url": "https://bawsala-egypt.vercel.app"}, {"text": "📚 موقع سَنَد", "url": "https://batu-exams.vercel.app"}],
+            [{"text": "🧭 موقع رغبتك", "url": "https://bawsala-egypt.vercel.app"}, {"text": "📚 موقع سَنَد", "url": "https://batu-exams.vercel.app"}],
+            [{"text": "🎵 تيك توك @raghbatak.app", "url": "https://www.tiktok.com/@raghbatak.app"}, {"text": "📄 سياسة الخصوصية", "url": "https://bawsala-egypt.vercel.app/privacy.html"}],
             [{"text": "⚙️ بيلد APK (Actions)", "url": f"https://github.com/{OWNER}/bawsala-app/actions"}],
             [{"text": "📦 bawsala-app", "url": f"https://github.com/{OWNER}/bawsala-app"}, {"text": "🌐 masar-egypt", "url": f"https://github.com/{OWNER}/masar-egypt"}],
             [{"text": "🧪 batu-exams", "url": f"https://github.com/{OWNER}/batu-exams"}, {"text": "🤖 batu-helper-bot", "url": f"https://github.com/{OWNER}/batu-helper-bot"}],
+        ],
+    )
+
+
+def _health_check_all(chat_id: int) -> None:
+    targets = [
+        ("موقع رغبتك", "https://bawsala-egypt.vercel.app"),
+        ("سياسة خصوصية رغبتك", "https://bawsala-egypt.vercel.app/privacy.html"),
+        ("موقع سَنَد", "https://batu-exams.vercel.app"),
+        ("بوابة التنسيق الرسمية", "https://tansik.digital.gov.eg"),
+    ]
+    lines = ["🩺 فحص صحة كل المواقع الآن:"]
+    for label, url in targets:
+        t0 = time.time()
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=8) as r:
+                ms = int((time.time() - t0) * 1000)
+                icon = "✅" if r.status < 400 else "⚠️"
+                lines.append(f"{icon} {label}: HTTP {r.status} ({ms} ms)")
+        except Exception as e:
+            lines.append(f"❌ {label}: {str(e)[:55]}")
+    code, data = _gh("GET", f"/repos/{OWNER}/bawsala-app/actions/runs?per_page=1")
+    if code == 200 and data.get("workflow_runs"):
+        run = data["workflow_runs"][0]
+        st = run.get("conclusion") or run.get("status")
+        icon = "✅" if st == "success" else ("⏳" if run.get("status") != "completed" else "❌")
+        lines.append(f"\n{icon} آخر بيلد APK: {st}")
+    _send(
+        chat_id,
+        "\n".join(lines),
+        [
+            [{"text": "🔄 إعادة الفحص", "callback_data": "act:health"}],
+            [{"text": "↩️ القائمة الرئيسية", "callback_data": "act:menu"}],
         ],
     )
 
@@ -178,7 +214,7 @@ def _notice_manager(chat_id: int) -> None:
             pass
     _send(
         chat_id,
-        f"📢 إدارة تنبيه بوصلة (notice.json)\n\n{current_txt}\n\nلنشر تنبيه جديد ابعت:\n/notice نص التنبيه هنا",
+        f"📢 إدارة تنبيه رغبتك (notice.json)\n\n{current_txt}\n\n• لنشر تنبيه جديد ابعت:\n/notice نص التنبيه هنا\n• لإخفاء التنبيه فوراً ابعت:\n/clear_notice",
         [
             [{"text": "🧹 مسح التنبيه النشط", "callback_data": "act:notice_clear"}],
             [{"text": "↩️ القائمة الرئيسية", "callback_data": "act:menu"}],
@@ -200,7 +236,7 @@ def _clear_notice(chat_id: int) -> None:
         "Clear notice.json via 3TA Assistant",
     )
     if ok:
-        _send(chat_id, "🧹 تم إخفاء ومسح التنبيه من بوصلة بنجاح!")
+        _send(chat_id, "🧹 تم إخفاء ومسح التنبيه من رغبتك بنجاح!")
     else:
         _send(chat_id, f"❌ فشل مسح التنبيه: {info}")
 
@@ -226,7 +262,7 @@ def _bawsala_data_stats(chat_id: int) -> None:
             cats[c] = cats.get(c, 0) + 1
         _send(
             chat_id,
-            f"📊 إحصائيات بيانات بوصلة:\n"
+            f"📊 إحصائيات بيانات رغبتك:\n"
             f"• الإصدار: v{d.get('version', '?')}\n"
             f"• آخر تحديث: {d.get('updated_at', '-')}\n"
             f"• إجمالي الجامعات: {len(unis)}\n"
@@ -256,10 +292,11 @@ def _rerun_last_build(chat_id: int) -> None:
 def _post_menu(chat_id: int) -> None:
     _send(
         chat_id,
-        "✍️ اختار المشروع عشان أكتبلك بوست تسويق جاهز بالعامية المصرية:",
+        "✍️ اختار نوع البوست عشان أكتبهولك جاهز نسخ ولصق بالعامية المصرية (+ تعليق مثبّت):",
         [
-            [{"text": "🧭 بوست لبوصلة (تطبيق + موقع)", "callback_data": "act:post_bawsala"}],
-            [{"text": "📚 بوست لسَنَد (الامتحانات)", "callback_data": "act:post_sanad"}],
+            [{"text": "🧭 موقع رغبتك (بوست الخميس)", "callback_data": "act:post_bawsala"}],
+            [{"text": "🚀 إعلان إطلاق APK رغبتك", "callback_data": "act:post_apk"}],
+            [{"text": "📚 بوست منصة سَنَد (v6.0)", "callback_data": "act:post_sanad"}],
             [{"text": "↩️ القائمة الرئيسية", "callback_data": "act:menu"}],
         ],
     )
@@ -275,14 +312,15 @@ def _send(chat_id: int, text: str, buttons: list | None = None) -> None:
 def _main_menu(chat_id: int) -> None:
     _send(
         chat_id,
-        "مركز قيادة 3TA — جميع الأنظمة خضراء، في انتظار أمرك.\n\n"
-        "• ابعت أي ملف (واكتب اسمه الجديد في الوصف لو عاوز تغيّره، زي index.html) وهرفعه فوق القديم فوراً.\n"
-        "• ابعت /notice نص التنبيه لنشر تنبيه في بوصلة فوراً.\n"
-        "• أو كلمني عادي في أي فكرة أو منشور:",
+        "مركز قيادة 3TA (v2) — جاهز لتنفيذ أوامرك.\n\n"
+        "• ابعت أي ملف (من غير ضغط!) وهقترحلك المشروع والاسم الصح تلقائياً.\n"
+        "• ابعت /notice نص التنبيه لنشر تنبيه في رغبتك فوراً.\n"
+        "• أو كلمني عادي في أي فكرة أو كابشن:",
         [
+            [{"text": "🩺 فحص صحة كل المواقع", "callback_data": "act:health"}],
             [{"text": "🔎 حالة آخر بيلد", "callback_data": "act:build"}, {"text": "🔄 إعادة تشغيل بيلد", "callback_data": "act:rerun_build"}],
             [{"text": "📦 حالة الـ 4 مشاريع", "callback_data": "act:status"}, {"text": "🔗 روابط سريعة", "callback_data": "act:links"}],
-            [{"text": "📢 إدارة التنبيه", "callback_data": "act:notice_mgr"}, {"text": "📊 بيانات بوصلة", "callback_data": "act:data_stats"}],
+            [{"text": "📢 إدارة التنبيه", "callback_data": "act:notice_mgr"}, {"text": "📊 بيانات رغبتك", "callback_data": "act:data_stats"}],
             [{"text": "📰 المواقع الرسمية", "callback_data": "act:news"}, {"text": "✍️ بوست تسويق", "callback_data": "act:post_menu"}],
             [{"text": "🗑️ حذف ملف من ريبو", "callback_data": "act:del_help"}],
         ],
@@ -305,7 +343,6 @@ def _check_build(chat_id: int) -> None:
     if conclusion == "success":
         _send(chat_id, f"✅ آخر بيلد طلع أخضر!\n{title}\n{url}")
         return
-    # Fetch failed job summary
     jobs_code, jobs_data = _gh("GET", f"/repos/{OWNER}/bawsala-app/actions/runs/{run['id']}/jobs")
     failed_step = "غير محدد"
     if jobs_code == 200:
@@ -354,6 +391,7 @@ def _check_official_portals(chat_id: int) -> None:
 
 def _publish_notice(chat_id: int, text: str) -> None:
     notice = {
+        "enabled": True,
         "textAr": text.strip(),
         "textEn": "",
         "link": "https://tansik.digital.gov.eg",
@@ -366,7 +404,7 @@ def _publish_notice(chat_id: int, text: str) -> None:
         "Update notice.json via 3TA Assistant",
     )
     if ok:
-        _send(chat_id, f"✅ تم نشر التنبيه في بوصلة!\n«{text.strip()}»\n{info}")
+        _send(chat_id, f"✅ تم نشر التنبيه في رغبتك!\n«{text.strip()}»\n{info}")
     else:
         _send(chat_id, f"❌ فشل تحديث notice.json: {info}")
 
@@ -376,14 +414,17 @@ def _ask_gemini(prompt: str) -> str:
     if not key:
         return "GEMINI_API_KEY مش متضاف على Vercel."
     system_prompt = (
-        "أنت المساعد الشخصي 3TA Assistant للمطور عبدالله عطالله (توقيعه 3TA). "
-        "رد بالمصري المختصر المفيد، وساعده في صياغة تنبيهات ومنشورات تسويق لتطبيق بوصلة ومنصة سَنَد."
+        "أنت المساعد الشخصي 3TA Assistant. رد بالمصري المختصر المفيد. "
+        "في أي محتوى عام أو بوست تسويق: استخدم التوقيع Built by 3TA فقط ولا تذكر أي اسم شخصي أو إيميل أو رقم. "
+        "وبخصوص مشروع رغبتك (@raghbatak.app): استخدم دايماً كلمة «موقع رغبتك» وليس «تطبيق» طالما لسه ما اتنشرش رسمي على المتاجر."
     )
     body = {
-        "contents": [{"parts": [{"text": f"{system_prompt}\n\nسؤال عبدالله: {prompt}"}]}],
+        "contents": [{"parts": [{"text": f"{system_prompt}\n\nالطلب: {prompt}"}]}],
     }
     preferred = _env("GEMINI_MODEL")
-    models = [m for m in [preferred, "gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash"] if m]
+    models = [
+        m for m in [preferred, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3.5-flash-lite", "gemini-2.0-flash"] if m
+    ]
     seen = set()
     last_err = ""
     for model in models:
@@ -410,7 +451,7 @@ class handler(BaseHTTPRequestHandler):
             res = _tg("setWebhook", {"url": hook_url})
             self._reply(200, {"webhook": hook_url, "telegram": res})
             return
-        self._reply(200, {"ok": True, "service": "3TA Assistant Bot"})
+        self._reply(200, {"ok": True, "service": "3TA Assistant Bot v2"})
 
     def do_POST(self):
         try:
@@ -420,12 +461,21 @@ class handler(BaseHTTPRequestHandler):
             self._reply(200, {"ok": True})
             return
 
+        try:
+            self._handle_update(update)
+        except Exception as e:
+            try:
+                _send(ADMIN_ID, f"⚠️ خطأ غير متوقع في البوت:\n{str(e)[:200]}")
+            except Exception:
+                pass
+        self._reply(200, {"ok": True})
+
+    def _handle_update(self, update: dict) -> None:
         # Callback buttons
         if "callback_query" in update:
             cq = update["callback_query"]
             uid = cq.get("from", {}).get("id")
             if uid != ADMIN_ID:
-                self._reply(200, {"ok": True})
                 return
             _tg("answerCallbackQuery", {"callback_query_id": cq["id"]})
             chat_id = cq["message"]["chat"]["id"]
@@ -433,6 +483,8 @@ class handler(BaseHTTPRequestHandler):
 
             if data == "act:cancel":
                 _send(chat_id, "تم الإلغاء.")
+            elif data == "act:health":
+                _health_check_all(chat_id)
             elif data == "act:build":
                 _check_build(chat_id)
             elif data == "act:status":
@@ -454,11 +506,38 @@ class handler(BaseHTTPRequestHandler):
             elif data == "act:post_menu":
                 _post_menu(chat_id)
             elif data == "act:post_bawsala":
-                _send(chat_id, _ask_gemini("اكتب بوست تسويق قصير وجذاب بالعامية المصرية لتطبيق وموقع بوصلة (135 جامعة، محاكي 75 رغبة، ماتش الجامعات بالسحب، حاسبة معادلة، مقارنة، مساعد AI، توقيع Built by 3TA، الرابط: https://bawsala-egypt.vercel.app). بدون مقدمات."))
+                _send(
+                    chat_id,
+                    _ask_gemini(
+                        "اكتب بوست الخميس بالعامية المصرية لموقع رغبتك (مش تطبيق — الموقع شغال الآن!). "
+                        "وضّح بصراحة إننا منزلين الموقع بدري قبل موسم التنسيق عشان طالب 3 ثانوي يدخل يجرّبه ويعرف أوراقه ومصاريف الكليات ومحاكي الـ 75 رغبة وPDF مجاني بهدوء قبل ما التقديم يبدأ. "
+                        "رجّع قسمين فقط جاهزين للنسخ: (1) البوست (2) التعليق المثبّت بالرابط https://bawsala-egypt.vercel.app. "
+                        "توقيع: Built by 3TA — @raghbatak.app. بدون مقدمات."
+                    ),
+                )
+            elif data == "act:post_apk":
+                _send(
+                    chat_id,
+                    _ask_gemini(
+                        "اكتب بوست إطلاق قصير وحماسي بالعامية المصرية لإعلان إن تطبيق رغبتك للأندرويد (APK) نزل أخيراً رسمياً، بجانب الموقع https://bawsala-egypt.vercel.app. "
+                        "وضّح المزايا الأساسية بسرعة (التوزيع الجغرافي أ/ب/ج، مصاريف الجامعات، أوراق التقديم، محاكي 75 رغبة وPDF مجاني أوفلاين). "
+                        "رجّع قسمين فقط: (1) البوست (2) التعليق المثبّت. توقيع: Built by 3TA — @raghbatak.app."
+                    ),
+                )
             elif data == "act:post_sanad":
-                _send(chat_id, _ask_gemini("اكتب بوست تسويق قصير وجذاب بالعامية المصرية لمنصة سَنَد (جدول فاينال، كويز تفاعلي AI، فلاش كاردز 3D، حاسبة GPA، أصوات تركيز، ورقة بصمجة PDF، توقيع Built by 3TA، الرابط: https://batu-exams.vercel.app). بدون مقدمات."))
+                _send(
+                    chat_id,
+                    _ask_gemini(
+                        "اكتب بوست تسويق قصير وجذاب بالعامية المصرية لمنصة سَنَد v6.0 لطلاب BATU "
+                        "(مذاكرة ومراجعات، جدول فاينال، كويز AI، فلاش كاردز 3D، حاسبة GPA، تايمر + سجل ساعات مذاكرة، ملاحظات سريعة بالإملاء الصوتي المصري وملخص AI، توقيع Built by 3TA، الرابط: https://batu-exams.vercel.app). "
+                        "رجّع قسمين فقط: (1) البوست (2) التعليق المثبّت بالرابط. بدون مقدمات."
+                    ),
+                )
             elif data == "act:del_help":
-                _send(chat_id, "🗑️ لحذف أي ملف مكرر أو قديم من ريبو ابعت الأمر ده:\n/del اسم_الريبو مسار_الملف\n\nمثال:\n/del masar-egypt api/Assistant (1).py")
+                _send(
+                    chat_id,
+                    "🗑️ لحذف أي ملف مكرر أو قديم من ريبو ابعت الأمر ده:\n/del اسم_الريبو مسار_الملف\n\nمثال:\n/del masar-egypt api/assistant (1).py",
+                )
             elif data.startswith("repo:"):
                 repo = data.split(":", 1)[1]
                 reply_to = cq["message"].get("reply_to_message")
@@ -499,6 +578,8 @@ class handler(BaseHTTPRequestHandler):
                             name_btns.append([{"text": "🤖 رفع باسم assistant.py", "callback_data": f"nm:{repo}:{folder_key}:asst"}])
                         if repo == "batu-exams" and low != "ai.py":
                             name_btns.append([{"text": "🧠 رفع باسم ai.py", "callback_data": f"nm:{repo}:{folder_key}:ai"}])
+                        if repo == "batu-helper-bot" and low != "webhook.py":
+                            name_btns.append([{"text": "🤖 رفع باسم webhook.py", "callback_data": f"nm:{repo}:{folder_key}:wh"}])
                     name_btns.append([{"text": f"📄 نفس الاسم ({fname})", "callback_data": f"nm:{repo}:{folder_key}:orig"}])
                     name_btns.append([{"text": "❌ إلغاء", "callback_data": "act:cancel"}])
                     _tg(
@@ -522,7 +603,7 @@ class handler(BaseHTTPRequestHandler):
                     _send(chat_id, "لم أجد الملف الأصلي، ابعته تاني!")
                 else:
                     orig_fname = _resolve_filename(reply_to, "file.bin")
-                    mode_map = {"idx": "index.html", "asst": "assistant.py", "ai": "ai.py"}
+                    mode_map = {"idx": "index.html", "asst": "assistant.py", "ai": "ai.py", "wh": "webhook.py"}
                     final_fname = mode_map.get(mode, orig_fname)
                     prefix = FOLDERS.get(folder_key, "")
                     target_path = f"{prefix}{final_fname}"
@@ -556,7 +637,7 @@ class handler(BaseHTTPRequestHandler):
                 else:
                     doc = reply_to["document"]
                     orig_fname = _resolve_filename(reply_to, "file.bin")
-                    mode_map = {"idx": "index.html", "asst": "assistant.py", "ai": "ai.py"}
+                    mode_map = {"idx": "index.html", "asst": "assistant.py", "ai": "ai.py", "wh": "webhook.py"}
                     fname = mode_map.get(mode, orig_fname)
                     prefix = FOLDERS.get(folder_key, "")
                     target_path = f"{prefix}{fname}"
@@ -573,70 +654,70 @@ class handler(BaseHTTPRequestHandler):
                             _send(chat_id, f"❌ فشل الرفع: {info}")
                     except Exception as e:
                         _send(chat_id, f"❌ خطأ أثناء التحميل/الرفع: {str(e)[:180]}")
-            self._reply(200, {"ok": True})
             return
 
         # Messages
         msg = update.get("message") or {}
         uid = msg.get("from", {}).get("id")
         if uid != ADMIN_ID:
-            self._reply(200, {"ok": True})
             return
         chat_id = msg["chat"]["id"]
 
         # File upload -> show inline repo buttons
         if "document" in msg:
-            doc = msg["document"]
             fname = _resolve_filename(msg, "file")
             suggested = ""
             low = fname.lower()
-            if "bawsala-app" in low or low == "build_apk.yml" or low == "bawsala_data.json" or low == "notice.json":
+            if "bawsala-app" in low or low in ("build_apk.yml", "bawsala_data.json", "notice.json"):
                 suggested = "\n💡 مقترح: bawsala-app"
-            elif low in ("index.html", "manifest.json", "sw.js", "ask.py", "assistant.py"):
+            elif low in ("index.html", "manifest.json", "sw.js", "ask.py") or "assistant" in low or "raghbatak" in low:
                 suggested = "\n💡 مقترح: masar-egypt"
-            elif "sanad" in low:
+            elif "sanad" in low or low == "ai.py":
                 suggested = "\n💡 مقترح: batu-exams"
             elif "webhook" in low:
                 suggested = "\n💡 مقترح: batu-helper-bot"
+            zip_note = ""
+            if low.endswith(".zip") and not re.match(r"^bawsala-app-v[0-9]+(?:\.[0-9]+)*\.zip$", low):
+                zip_note = "\n\n⚠️ ده ملف مضغوط (.zip) — لو جواه index.html أو ملف .py، ابعته مش مضغوط عشان تظهرلك أزرار إعادة التسمية التلقائية!"
             buttons = [[{"text": f"{label} ({repo})", "callback_data": f"repo:{repo}"}] for repo, label in REPOS.items()]
             buttons.append([{"text": "❌ إلغاء", "callback_data": "act:cancel"}])
             _tg(
                 "sendMessage",
                 {
                     "chat_id": chat_id,
-                    "text": f"استلمت الملف: `{fname}`{suggested}\nاختار المشروع اللي عاوز ترفعه فيه:",
+                    "text": f"استلمت الملف: `{fname}`{suggested}{zip_note}\nاختار المشروع اللي عاوز ترفعه فيه:",
                     "reply_to_message_id": msg["message_id"],
                     "reply_markup": {"inline_keyboard": buttons},
                 },
             )
-            self._reply(200, {"ok": True})
             return
 
         text = (msg.get("text") or "").strip()
         if not text:
-            self._reply(200, {"ok": True})
             return
         if text in ("/start", "/menu", "قائمة"):
             _main_menu(chat_id)
         elif text.startswith("/notice "):
             _publish_notice(chat_id, text[len("/notice "):])
+        elif text == "/clear_notice":
+            _clear_notice(chat_id)
         elif text.startswith("/del "):
             parts = text[len("/del "):].strip().split(" ", 1)
             if len(parts) != 2 or parts[0] not in REPOS:
-                _send(chat_id, "الصيغة الصح:\n/del masar-egypt api/Assistant (1).py")
+                _send(chat_id, "الصيغة الصح:\n/del masar-egypt api/assistant (1).py")
             else:
                 ok, info = _gh_delete_file(parts[0], parts[1].strip(), f"Delete {parts[1].strip()} via 3TA Assistant")
                 _send(chat_id, f"✅ {info}" if ok else f"❌ {info}")
         elif text in ("/status", "الحالة"):
             _check_status(chat_id)
+        elif text in ("/health", "صحة"):
+            _health_check_all(chat_id)
         elif text in ("/build", "البيلد"):
             _check_build(chat_id)
         elif text in ("/news", "الأخبار"):
             _check_official_portals(chat_id)
         else:
             _send(chat_id, _ask_gemini(text))
-
-        self._reply(200, {"ok": True})
 
     def _reply(self, code: int, body: dict):
         raw = json.dumps(body, ensure_ascii=False).encode("utf-8")
