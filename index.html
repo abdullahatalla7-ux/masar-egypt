@@ -2163,31 +2163,242 @@
       cards.map(([t,pts])=>`<div class="b3ta-card"><strong style="color:#0f766e;">${t}</strong><ul style="margin:8px 0 0;padding-right:18px;line-height:1.65;font-size:13.5px;">${pts.map(p=>`<li>${p}</li>`).join('')}</ul></div>`).join('');
   }
 
+  const B3TA_GOVS = [
+    'القاهرة','الجيزة','القليوبية','الإسكندرية','البحيرة','مطروح',
+    'الغربية','المنوفية','الدقهلية','كفر الشيخ','دمياط','الشرقية',
+    'الإسماعيلية','بورسعيد','السويس','شمال سيناء','جنوب سيناء',
+    'الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان',
+    'البحر الأحمر','الوادي الجديد'
+  ];
+
+  // استرشادي حسب قواعد التوزيع الجغرافي للتنسيق المصري (أ = نفس المحافظة، ب = محافظات مجاورة، ج = باقي الجمهورية)
+  const B3TA_ZONE_B = {
+    'القاهرة': ['الجيزة','القليوبية'],
+    'الجيزة': ['القاهرة','القليوبية'],
+    'القليوبية': ['القاهرة','الجيزة','المنوفية','الشرقية','الغربية'],
+    'الإسكندرية': ['البحيرة','مطروح'],
+    'البحيرة': ['الإسكندرية','مطروح','كفر الشيخ','الغربية','المنوفية'],
+    'مطروح': ['الإسكندرية','البحيرة'],
+    'الغربية': ['المنوفية','كفر الشيخ','البحيرة','الدقهلية','القليوبية'],
+    'المنوفية': ['الغربية','القليوبية','البحيرة','الجيزة'],
+    'الدقهلية': ['دمياط','كفر الشيخ','الشرقية','الغربية','بورسعيد'],
+    'كفر الشيخ': ['البحيرة','الغربية','الدقهلية','دمياط'],
+    'دمياط': ['الدقهلية','بورسعيد','كفر الشيخ'],
+    'الشرقية': ['القليوبية','الدقهلية','الإسماعيلية','بورسعيد'],
+    'الإسماعيلية': ['بورسعيد','السويس','الشرقية','شمال سيناء'],
+    'بورسعيد': ['دمياط','الإسماعيلية','الشرقية','الدقهلية'],
+    'السويس': ['الإسماعيلية','جنوب سيناء','القاهرة'],
+    'شمال سيناء': ['الإسماعيلية','بورسعيد','جنوب سيناء'],
+    'جنوب سيناء': ['السويس','شمال سيناء','البحر الأحمر'],
+    'الفيوم': ['بني سويف','الجيزة'],
+    'بني سويف': ['الفيوم','المنيا','الجيزة'],
+    'المنيا': ['بني سويف','أسيوط'],
+    'أسيوط': ['المنيا','سوهاج','الوادي الجديد'],
+    'سوهاج': ['أسيوط','قنا'],
+    'قنا': ['سوهاج','الأقصر','البحر الأحمر'],
+    'الأقصر': ['قنا','أسوان','البحر الأحمر'],
+    'أسوان': ['الأقصر','قنا','البحر الأحمر'],
+    'البحر الأحمر': ['قنا','الأقصر','أسوان','السويس','جنوب سيناء'],
+    'الوادي الجديد': ['أسيوط','المنيا','سوهاج']
+  };
+
+  // ربط أشهر الجامعات الحكومية والكلمات المفتاحية بالمحافظة
+  const B3TA_UNI_GOV = [
+    ['عين شمس','القاهرة'], ['حلوان','القاهرة'], ['القاهرة','الجيزة'],
+    ['بنها','القليوبية'], ['شبرا','القليوبية'], ['الاسكندرية','الإسكندرية'], ['الإسكندرية','الإسكندرية'],
+    ['دمنهور','البحيرة'], ['مطروح','مطروح'], ['طنطا','الغربية'],
+    ['السادات','المنوفية'], ['المنوفية','المنوفية'], ['شبين الكوم','المنوفية'],
+    ['المنصورة','الدقهلية'], ['الدقهلية','الدقهلية'], ['كفر الشيخ','كفر الشيخ'],
+    ['دمياط','دمياط'], ['الزقازيق','الشرقية'], ['الشرقية','الشرقية'],
+    ['قناة السويس','الإسماعيلية'], ['الإسماعيلية','الإسماعيلية'], ['بورسعيد','بورسعيد'],
+    ['السويس','السويس'], ['العريش','شمال سيناء'], ['شمال سيناء','شمال سيناء'],
+    ['جنوب سيناء','جنوب سيناء'], ['الفيوم','الفيوم'], ['بني سويف','بني سويف'],
+    ['المنيا','المنيا'], ['أسيوط','أسيوط'], ['اسيوط','أسيوط'],
+    ['سوهاج','سوهاج'], ['جنوب الوادي','قنا'], ['قنا','قنا'],
+    ['الأقصر','الأقصر'], ['الاقصر','الأقصر'], ['أسوان','أسوان'], ['اسوان','أسوان'],
+    ['الغردقة','البحر الأحمر'], ['البحر الأحمر','البحر الأحمر'], ['الوادي الجديد','الوادي الجديد']
+  ];
+
+  function b3taNorm(s){
+    return String(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
+  }
+
+  function b3taClassifyWish(text, userGov){
+    const raw = String(text||'');
+    const n = b3taNorm(raw);
+    const freeKeys = ['اهليه','أهلية','خاصه','خاصة','دوليه','دولية','تكنولوجيه','تكنولوجية','فاروس','الألمانية','الالمانيه','البريطانية','البريطانيه','الأمريكية','الامريكيه','النيل','زويل','أكتوبر للعلوم','msa','guc','auc','bue','must','miu','pua','معهد','ازهر','أزهر'];
+    if (freeKeys.some(k => n.includes(b3taNorm(k)))) {
+      return { zone: 'حر', label: 'حر (بدون نطاق)', cls: 'free', gov: '' };
+    }
+    let matchedGov = '';
+    for (const [kw, g] of B3TA_UNI_GOV) {
+      if (n.includes(b3taNorm(kw))) { matchedGov = g; break; }
+    }
+    if (!matchedGov) {
+      for (const g of B3TA_GOVS) {
+        if (n.includes(b3taNorm(g))) { matchedGov = g; break; }
+      }
+    }
+    if (!matchedGov || !userGov) {
+      return { zone: '؟', label: 'حدد المحافظة', cls: 'unk', gov: matchedGov };
+    }
+    // حالة خاصة: جامعات القاهرة الكبرى (القاهرة/الجيزة/القليوبية) تُعامل معاملة واحدة تقريباً في معظم الكليات
+    const cairoBig = ['القاهرة','الجيزة','القليوبية'];
+    if (matchedGov === userGov || (cairoBig.includes(userGov) && matchedGov === 'الجيزة' && n.includes('القاهره'))) {
+      return { zone: 'أ', label: 'نطاق أ', cls: 'zA', gov: matchedGov };
+    }
+    const bList = B3TA_ZONE_B[userGov] || [];
+    if (bList.includes(matchedGov)) {
+      return { zone: 'ب', label: 'نطاق ب', cls: 'zB', gov: matchedGov };
+    }
+    return { zone: 'ج', label: 'نطاق ج', cls: 'zC', gov: matchedGov };
+  }
+
+  function b3taExportWishesPdf(list, userGov){
+    const zones = list.map(w => b3taClassifyWish(w, userGov));
+    const cA = zones.filter(z => z.zone === 'أ').length;
+    const cB = zones.filter(z => z.zone === 'ب').length;
+    const cC = zones.filter(z => z.zone === 'ج').length;
+    const cF = zones.filter(z => z.zone === 'حر').length;
+    const esc = s => String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const today = new Date().toLocaleDateString('ar-EG', { year:'numeric', month:'long', day:'numeric' });
+    const badgeColor = z => z.zone==='أ' ? '#0f766e' : z.zone==='ب' ? '#b45309' : z.zone==='ج' ? '#475569' : '#1d4ed8';
+    const rows = list.map((w, i) => {
+      const z = zones[i];
+      return `<tr>
+        <td style="text-align:center;font-weight:800;width:36px;">${i+1}</td>
+        <td>${esc(w)}</td>
+        <td style="text-align:center;width:110px;"><span style="display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;color:#fff;background:${badgeColor(z)};">${esc(z.label)}</span></td>
+      </tr>`;
+    }).join('');
+    const docHtml = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>مسودة رغباتي — رغبتك</title>
+      <style>
+        @page { size: A4; margin: 14mm; }
+        body { font-family: 'Cairo','IBM Plex Sans Arabic',system-ui,sans-serif; color:#182026; margin:0; padding:0; direction:rtl; }
+        .hdr { background:#0f3d35; color:#fff; padding:18px 20px; border-radius:12px; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+        .hdr h1 { margin:0; font-size:20px; } .hdr small { opacity:.85; font-size:12px; }
+        .meta { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; font-size:12.5px; }
+        .pill { background:#f1f5f4; border:1px solid #d5e1de; border-radius:8px; padding:6px 12px; }
+        table { width:100%; border-collapse:collapse; font-size:12.5px; }
+        th { background:#e6f0ed; color:#0f3d35; padding:8px; border:1px solid #cbd5d1; text-align:right; }
+        td { padding:7px 8px; border:1px solid #dbe2e0; }
+        tr:nth-child(even) td { background:#fafcfb; }
+        .ftr { margin-top:16px; padding-top:10px; border-top:1px solid #dbe2e0; font-size:11px; color:#526066; text-align:center; }
+        .noprint { margin-bottom:12px; text-align:center; }
+        .pbtn { background:#0f766e; color:#fff; border:0; border-radius:8px; padding:10px 20px; font-size:14px; font-weight:800; cursor:pointer; }
+        @media print { .noprint { display:none; } }
+      </style></head><body>
+      <div class="noprint"><button class="pbtn" onclick="window.print()">🖨️ حفظ كملف PDF / طباعة</button></div>
+      <div class="hdr">
+        <div><h1>رغبتك — مسودة ترتيب الرغبات (${list.length}/75)</h1><small>دليل تنسيق الجامعات المصرية • مجاني 100% — Built by 3TA</small></div>
+        <div style="text-align:left;font-size:12px;"><div>${esc(today)}</div><div>bawsala-egypt.vercel.app</div></div>
+      </div>
+      <div class="meta">
+        <div class="pill"><strong>المحافظة:</strong> ${esc(userGov || 'غير محددة')}</div>
+        <div class="pill"><strong>نطاق أ:</strong> ${cA}</div>
+        <div class="pill"><strong>نطاق ب:</strong> ${cB}</div>
+        <div class="pill"><strong>نطاق ج:</strong> ${cC}</div>
+        <div class="pill"><strong>حر / بدون نطاق:</strong> ${cF}</div>
+      </div>
+      <table><thead><tr><th>#</th><th>الرغبة (الجامعة / الكلية)</th><th>التوزيع الجغرافي</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="ftr">مسودة استرشادية مجانية من تطبيق وموقع «رغبتك» (Built by 3TA). راجع القواعد الرسمية للتوزيع الجغرافي وترتيب الرغبات على موقع التنسيق الرسمي tansik.digital.gov.eg قبل الإرسال النهائي.</div>
+      </body></html>`;
+    const w = window.open('', '_blank');
+    if (w && w.document) {
+      w.document.open(); w.document.write(docHtml); w.document.close();
+      setTimeout(() => { try { w.focus(); w.print(); } catch(_){} }, 450);
+    } else {
+      // Fallback للموبايل لو المتصفح منع الـ popup
+      const ifr = document.createElement('iframe');
+      ifr.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+      document.body.appendChild(ifr);
+      ifr.contentDocument.open(); ifr.contentDocument.write(docHtml); ifr.contentDocument.close();
+      setTimeout(() => { try { ifr.contentWindow.focus(); ifr.contentWindow.print(); } catch(_){} setTimeout(()=>ifr.remove(), 2000); }, 450);
+    }
+  }
+
   function renderWishes(){
     let list = [];
     try { list = JSON.parse(localStorage.getItem('b3ta_wishes')||'[]'); } catch(_){}
+    let userGov = '';
+    try { userGov = localStorage.getItem('b3ta_gov') || ''; } catch(_){}
     const save = ()=>localStorage.setItem('b3ta_wishes', JSON.stringify(list));
+
+    const zones = list.map(w => b3taClassifyWish(w, userGov));
+    const cA = zones.filter(z => z.zone==='أ').length;
+    const cB = zones.filter(z => z.zone==='ب').length;
+    const cC = zones.filter(z => z.zone==='ج').length;
+    const cF = zones.filter(z => z.zone==='حر').length;
+
+    // تنبيه ذكي لو فيه رغبة ج قبل أ
+    const firstC = zones.findIndex(z => z.zone==='ج');
+    const lastA = zones.map(z=>z.zone).lastIndexOf('أ');
+    const hasGeoWarn = Boolean(userGov && firstC !== -1 && lastA !== -1 && firstC < lastA);
+
+    const zStyle = z => z.cls==='zA' ? 'background:#0f766e;color:#fff;'
+      : z.cls==='zB' ? 'background:#b45309;color:#fff;'
+      : z.cls==='zC' ? 'background:#475569;color:#fff;'
+      : z.cls==='free' ? 'background:#1d4ed8;color:#fff;'
+      : 'background:rgba(148,163,184,.25);color:inherit;';
+
+    const esc = s => String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
     stage.innerHTML = `<h3>محاكي ترتيب الرغبات (${list.length}/75)</h3>
-      <div class="b3ta-row" style="margin-bottom:12px;">
-        <input id="wIn" class="b3ta-input" style="flex:1;min-width:180px;" placeholder="مثال: حاسبات ومعلومات القاهرة" />
-        <button class="b3ta-btn" id="wAdd">إضافة</button>
-        <button class="b3ta-btn alt" id="wShare">مشاركة واتساب</button>
+      <div class="b3ta-card" style="padding:10px 12px;margin-bottom:10px;">
+        <div class="b3ta-row" style="gap:8px;align-items:center;flex-wrap:wrap;">
+          <label for="wGov" style="font-size:13px;font-weight:800;white-space:nowrap;">📍 محافظتك (للتوزيع الجغرافي):</label>
+          <select id="wGov" class="b3ta-select" style="flex:1;min-width:150px;padding:7px 10px;">
+            <option value="">— اختار محافظتك —</option>
+            ${B3TA_GOVS.map(g=>`<option value="${g}" ${g===userGov?'selected':''}>${g}</option>`).join('')}
+          </select>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;font-size:12px;font-weight:800;">
+          <span style="padding:3px 9px;border-radius:999px;background:#0f766e;color:#fff;">أ: ${cA}</span>
+          <span style="padding:3px 9px;border-radius:999px;background:#b45309;color:#fff;">ب: ${cB}</span>
+          <span style="padding:3px 9px;border-radius:999px;background:#475569;color:#fff;">ج: ${cC}</span>
+          <span style="padding:3px 9px;border-radius:999px;background:#1d4ed8;color:#fff;">حر/خاص: ${cF}</span>
+        </div>
+        <div style="font-size:11.5px;opacity:.72;margin-top:6px;">التوزيع الجغرافي استرشادي للجامعات الحكومية (راجع موقع التنسيق الرسمي قبل التسجيل).</div>
+        ${hasGeoWarn ? `<div style="margin-top:8px;padding:7px 10px;border-radius:8px;background:rgba(180,83,9,.14);border:1px solid #b45309;color:#b45309;font-size:12px;font-weight:700;">⚠️ تنبيه: عندك رغبة في <strong>نطاق ج</strong> (رقم ${firstC+1}) قبل رغبة في <strong>نطاق أ</strong> (رقم ${lastA+1}) — تأكد من الترتيب الجغرافي المطلوب.</div>` : ''}
       </div>
-      <div id="wList">${list.length? list.map((w,i)=>`<div class="b3ta-card b3ta-row" style="justify-content:space-between;">
-        <span><strong>${i+1}.</strong> ${w}</span>
-        <span>
-          <button class="b3ta-btn ghost" style="padding:4px 9px;" data-up="${i}">↑</button>
-          <button class="b3ta-btn ghost" style="padding:4px 9px;" data-dn="${i}">↓</button>
-          <button class="b3ta-btn ghost" style="padding:4px 9px;color:#b91c1c;border-color:#b91c1c;" data-del="${i}">×</button>
-        </span></div>`).join('') : '<p style="opacity:.75;">أضف رغباتك ورتبها هنا قبل فتح التنسيق الرسمي.</p>'}</div>`;
-    document.getElementById('wAdd').onclick = ()=>{
+      <div class="b3ta-row" style="margin-bottom:12px;flex-wrap:wrap;gap:6px;">
+        <input id="wIn" class="b3ta-input" style="flex:1;min-width:170px;" placeholder="مثال: حاسبات ومعلومات جامعة القاهرة" />
+        <button class="b3ta-btn" id="wAdd">إضافة</button>
+        <button class="b3ta-btn alt" id="wPdf" style="background:#0f3d35;">📄 تصدير PDF مجانًا</button>
+        <button class="b3ta-btn alt" id="wShare">واتساب</button>
+      </div>
+      <div id="wList">${list.length? list.map((w,i)=>{
+        const z = zones[i];
+        return `<div class="b3ta-card b3ta-row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="flex:1;min-width:160px;"><strong>${i+1}.</strong> ${esc(w)} <span style="display:inline-block;margin-right:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;${zStyle(z)}">${z.label}</span></span>
+          <span style="white-space:nowrap;">
+            <button class="b3ta-btn ghost" style="padding:4px 9px;" data-up="${i}">↑</button>
+            <button class="b3ta-btn ghost" style="padding:4px 9px;" data-dn="${i}">↓</button>
+            <button class="b3ta-btn ghost" style="padding:4px 9px;color:#b91c1c;border-color:#b91c1c;" data-del="${i}">×</button>
+          </span></div>`;
+      }).join('') : '<p style="opacity:.75;">أضف رغباتك ورتبها هنا قبل فتح التنسيق الرسمي — وهتلاقي نطاقها الجغرافي (أ / ب / ج) وتقدر تصدّرها PDF مجانًا.</p>'}</div>`;
+
+    document.getElementById('wGov').onchange = (e)=>{
+      userGov = e.target.value;
+      try { localStorage.setItem('b3ta_gov', userGov); } catch(_){}
+      renderWishes();
+    };
+    const addWish = ()=>{
       const v = document.getElementById('wIn').value.trim();
       if (!v || list.length>=75) return;
       list.push(v); save(); renderWishes();
     };
+    document.getElementById('wAdd').onclick = addWish;
+    document.getElementById('wIn').addEventListener('keydown', (e)=>{ if(e.key==='Enter') addWish(); });
+    document.getElementById('wPdf').onclick = ()=>{
+      if (!list.length) { alert('أضف رغبة واحدة على الأقل قبل تصدير الـ PDF.'); return; }
+      b3taExportWishesPdf(list, userGov);
+    };
     document.getElementById('wShare').onclick = ()=>{
       if (!list.length) return;
-      const txt = 'مسودة رغباتي من رغبتك:\n' + list.map((w,i)=>`${i+1}. ${w}`).join('\n') + '\nhttps://bawsala-egypt.vercel.app • Built by 3TA';
+      const txt = 'مسودة رغباتي من رغبتك' + (userGov?` (محافظة ${userGov})`:'') + ':\n' +
+        list.map((w,i)=>`${i+1}. ${w} [${zones[i].label}]`).join('\n') +
+        '\nhttps://bawsala-egypt.vercel.app • Built by 3TA';
       window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank');
     };
     stage.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.up; if(i>0){[list[i-1],list[i]]=[list[i],list[i-1]]; save(); renderWishes();}});
